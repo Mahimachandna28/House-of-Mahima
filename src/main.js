@@ -71,7 +71,7 @@ async function load() {
   );
 
   world = buildGallery(scene, artworks, textures, artist);
-  walker.bounds = world.bounds;
+  walker.constrain = world.constrain;
   renderer.compile(scene, camera);
 
   enterBtn.disabled = false;
@@ -108,7 +108,18 @@ function viewPose(p, extra = 0) {
   return { pos, ...Walker.anglesTo(pos, p.center) };
 }
 
-const flightTime = (to) => dur(THREE.MathUtils.clamp(walker.pos.distanceTo(to) / 3.2, 0.9, 2.6));
+// walking distance around the curve (radial change + arc length)
+function travel(to) {
+  const c = world.center;
+  const r0 = Math.hypot(walker.pos.x - c.x, walker.pos.z - c.z);
+  const r1 = Math.hypot(to.x - c.x, to.z - c.z);
+  const a0 = Math.atan2(walker.pos.z - c.z, walker.pos.x - c.x);
+  const a1 = Math.atan2(to.z - c.z, to.x - c.x);
+  const da = Math.abs(Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)));
+  return Math.abs(r1 - r0) + ((r0 + r1) / 2) * da;
+}
+const flightTime = (to) => dur(THREE.MathUtils.clamp(travel(to) / 3.2, 0.9, 3.2));
+const walkTo = (pos, yaw, pitch, time) => walker.flyTo(pos, yaw, pitch, time ?? flightTime(pos), world.center);
 
 async function goTo(index, { open = false } = {}) {
   if (!world || busy) return;
@@ -120,7 +131,7 @@ async function goTo(index, { open = false } = {}) {
   walker.enabled = false;
   hideHover();
   const pose = viewPose(p, open ? 0 : 1.6);
-  await walker.flyTo(pose.pos, pose.yaw, pose.pitch, flightTime(pose.pos));
+  await walkTo(pose.pos, pose.yaw, pose.pitch);
   if (open) viewer.open(p, artworks.length);
   else walker.enabled = true;
   busy = false;
@@ -132,7 +143,7 @@ const viewer = new Viewer($('#viewer'), artist, {
     // step back a little so the painting is framed by the room again
     const p = world.paintings[current];
     const pose = viewPose(p, 1.6);
-    walker.flyTo(pose.pos, pose.yaw, pose.pitch, dur(0.9));
+    walkTo(pose.pos, pose.yaw, pose.pitch, dur(0.9));
   },
   onStep: async (dir) => {
     if (busy) return;
@@ -209,20 +220,17 @@ canvas.addEventListener('pointerup', (e) => {
   const p = hit.object.userData.painting;
   if (p) return goTo(p.index, { open: true });
   // walk to the clicked spot on the floor
-  const b = world.bounds;
-  const to = new THREE.Vector3(
-    THREE.MathUtils.clamp(hit.point.x, b.minX, b.maxX),
-    HALL.eye,
-    THREE.MathUtils.clamp(hit.point.z, b.minZ, b.maxZ)
-  );
-  walker.flyTo(to, walker.yaw, walker.pitch, flightTime(to));
+  const to = world.constrain(new THREE.Vector3(hit.point.x, HALL.eye, hit.point.z));
+  // face the direction of travel as you walk there
+  const look = Walker.anglesTo(walker.pos, new THREE.Vector3(to.x, HALL.eye, to.z));
+  walkTo(to, travel(to) > 1.5 ? look.yaw : walker.yaw, 0);
 });
 
 // keep "current" in sync with where the visitor actually is
 function nearestPainting() {
   let best = -1, bestD = 3.5;
   world.paintings.forEach((p, i) => {
-    const d = Math.abs(p.center.z - walker.pos.z);
+    const d = Math.hypot(p.center.x - walker.pos.x, p.center.z - walker.pos.z) - 2.5;
     if (d < bestD) (bestD = d), (best = i);
   });
   return best;
@@ -249,7 +257,7 @@ $('[data-home]').addEventListener('click', (e) => {
   current = -1;
   updateTour();
   const to = new THREE.Vector3(0, HALL.eye, -2.6);
-  walker.flyTo(to, 0, 0, flightTime(to));
+  walkTo(to, 0, 0);
 });
 
 $('#mailLink').href = `mailto:${artist.email}`;

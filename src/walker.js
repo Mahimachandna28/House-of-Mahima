@@ -3,6 +3,18 @@ import * as THREE from 'three';
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
+function polar(from, to, c) {
+  const p0 = Math.atan2(from.z - c.z, from.x - c.x);
+  const p1 = Math.atan2(to.z - c.z, to.x - c.x);
+  return {
+    c,
+    r0: Math.hypot(from.x - c.x, from.z - c.z),
+    r1: Math.hypot(to.x - c.x, to.z - c.z),
+    p0,
+    dp: wrapAngle(p1 - p0),
+  };
+}
+
 /**
  * First-person "visitor": drag to look, keys / wheel to walk,
  * plus scripted, eased camera flights (enter, walk-to, view painting).
@@ -17,7 +29,7 @@ export class Walker {
     this.vel = new THREE.Vector3();
     this.keys = new Set();
     this.enabled = false;
-    this.bounds = null;
+    this.constrain = null; // fn(pos) keeping the visitor inside the hall
     this.flight = null;
     this.drag = null;
     this.moved = 0; // pointer travel of the current press, to tell clicks from drags
@@ -70,7 +82,9 @@ export class Walker {
     return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(d.y) };
   }
 
-  flyTo(pos, yaw, pitch = 0, duration = 1.4) {
+  /** Eased camera move. With `arcCenter`, the path swings around that point
+   *  (so walks follow the curved hall instead of cutting through its wall). */
+  flyTo(pos, yaw, pitch = 0, duration = 1.4, arcCenter = null) {
     if (this.flight) this.flight.resolve();
     this.vel.set(0, 0, 0);
     return new Promise((resolve) => {
@@ -79,6 +93,7 @@ export class Walker {
         to: { pos: pos.clone(), yaw: this.yaw + wrapAngle(yaw - this.yaw), pitch },
         t: 0,
         duration,
+        arc: arcCenter && polar(this.pos, pos, arcCenter),
         resolve,
       };
     });
@@ -89,7 +104,12 @@ export class Walker {
       const f = this.flight;
       f.t = Math.min(1, f.t + dt / f.duration);
       const k = ease(f.t);
-      this.pos.lerpVectors(f.from.pos, f.to.pos, k);
+      if (f.arc) {
+        const a = f.arc;
+        const r = THREE.MathUtils.lerp(a.r0, a.r1, k);
+        const phi = a.p0 + a.dp * k;
+        this.pos.set(a.c.x + r * Math.cos(phi), THREE.MathUtils.lerp(f.from.pos.y, f.to.pos.y, k), a.c.z + r * Math.sin(phi));
+      } else this.pos.lerpVectors(f.from.pos, f.to.pos, k);
       this.yaw = THREE.MathUtils.lerp(f.from.yaw, f.to.yaw, k);
       this.pitch = THREE.MathUtils.lerp(f.from.pitch, f.to.pitch, k);
       // gentle footstep bob while walking
@@ -113,11 +133,7 @@ export class Walker {
       if (acc.lengthSq()) this.vel.lerp(acc.normalize().multiplyScalar(speed), 1 - Math.exp(-8 * dt));
       else this.vel.multiplyScalar(Math.exp(-6 * dt));
       this.pos.addScaledVector(this.vel, dt);
-      if (this.bounds) {
-        const b = this.bounds;
-        this.pos.x = THREE.MathUtils.clamp(this.pos.x, b.minX, b.maxX);
-        this.pos.z = THREE.MathUtils.clamp(this.pos.z, b.minZ, b.maxZ);
-      }
+      if (this.constrain) this.constrain(this.pos);
     }
     this.camera.position.copy(this.pos);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
