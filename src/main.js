@@ -1,0 +1,295 @@
+import * as THREE from 'three';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import './style.css';
+
+import { artworks, artist } from './artworks.js';
+import { buildGallery, HALL } from './scene.js';
+import { Walker } from './walker.js';
+import { Viewer } from './viewer.js';
+
+const $ = (s) => document.querySelector(s);
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dur = (s) => (reduced ? 0.01 : s);
+
+// ── Renderer / camera ───────────────────────────────────────
+const canvas = $('#scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 200);
+const START = new THREE.Vector3(0, HALL.eye, 10);
+camera.position.copy(START);
+
+const walker = new Walker(camera, canvas);
+walker.pos.copy(START);
+Object.assign(walker, Walker.anglesTo(START, new THREE.Vector3(0, 3.3, 0)));
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 66 : 58; // wider view on phones
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+// ── Load fonts + artwork, then build the world ─────────────
+let world;
+const enterBtn = $('#enter');
+const enterLabel = enterBtn.querySelector('.enter-label');
+
+async function load() {
+  await Promise.all([
+    document.fonts.load('500 40px "Cormorant Garamond"'),
+    document.fonts.load('italic 400 40px "Cormorant Garamond"'),
+    document.fonts.load('600 40px "Cormorant Garamond"'),
+    document.fonts.load('400 20px Inter'),
+    document.fonts.load('500 20px Inter'),
+  ]).catch(() => {});
+
+  const manager = new THREE.LoadingManager();
+  manager.onProgress = (_, done, total) => (enterLabel.textContent = `Hanging the paintings… ${Math.round((done / total) * 100)}%`);
+  const loader = new THREE.TextureLoader(manager);
+  const textures = await Promise.all(
+    artworks.map((a) =>
+      loader.loadAsync(a.image).then((t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return t;
+      })
+    )
+  );
+
+  world = buildGallery(scene, artworks, textures, artist);
+  walker.bounds = world.bounds;
+  renderer.compile(scene, camera);
+
+  enterBtn.disabled = false;
+  enterLabel.textContent = 'Enter the gallery';
+  buildCollectionGrid();
+}
+
+// ── Entering ────────────────────────────────────────────────
+enterBtn.addEventListener('click', async () => {
+  $('#intro').classList.add('gone');
+  await walker.flyTo(new THREE.Vector3(0, HALL.eye, -2.6), 0, -0.02, dur(3.4));
+  walker.enabled = true;
+  $('#topbar').classList.add('show');
+  $('#hud').classList.add('show');
+  $('#hint').textContent = isTouch
+    ? 'Drag to look · tap the floor to walk · tap a painting'
+    : 'Drag to look · W A S D or ↑ ↓ to walk · click the floor to walk there · click a painting';
+  setTimeout(() => $('#hint').classList.add('faded'), 12000);
+});
+
+// ── Viewing a painting ──────────────────────────────────────
+let current = -1; // index of the painting we're at
+let busy = false;
+
+function viewPose(p, extra = 0) {
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const fill = 0.7;
+  // in the detail view the painting sits behind the overlay, so only a nice framing matters
+  const dH = p.h / fill / 2 / tan;
+  const dW = p.w / fill / 2 / (tan * camera.aspect);
+  const d = Math.min(Math.max(dH, dW, 2.2) + extra, HALL.width - 2);
+  const pos = p.center.clone().addScaledVector(p.normal, d);
+  pos.y = HALL.eye;
+  return { pos, ...Walker.anglesTo(pos, p.center) };
+}
+
+const flightTime = (to) => dur(THREE.MathUtils.clamp(walker.pos.distanceTo(to) / 3.2, 0.9, 2.6));
+
+async function goTo(index, { open = false } = {}) {
+  if (!world || busy) return;
+  busy = true;
+  index = (index + artworks.length) % artworks.length;
+  const p = world.paintings[index];
+  current = index;
+  updateTour();
+  walker.enabled = false;
+  hideHover();
+  const pose = viewPose(p, open ? 0 : 1.6);
+  await walker.flyTo(pose.pos, pose.yaw, pose.pitch, flightTime(pose.pos));
+  if (open) viewer.open(p, artworks.length);
+  else walker.enabled = true;
+  busy = false;
+}
+
+const viewer = new Viewer($('#viewer'), artist, {
+  onClose: () => {
+    walker.enabled = true;
+    // step back a little so the painting is framed by the room again
+    const p = world.paintings[current];
+    const pose = viewPose(p, 1.6);
+    walker.flyTo(pose.pos, pose.yaw, pose.pitch, dur(0.9));
+  },
+  onStep: async (dir) => {
+    if (busy) return;
+    await viewer.close(true);
+    goTo(current + dir, { open: true });
+  },
+});
+
+// ── Tour controls ───────────────────────────────────────────
+function updateTour() {
+  const a = artworks[current];
+  $('#tourNow').textContent = a ? `${String(current + 1).padStart(2, '0')} · ${a.title}` : 'Begin the tour';
+}
+$('#tourNext').addEventListener('click', () => goTo(current + 1));
+$('#tourPrev').addEventListener('click', () => goTo(current < 0 ? artworks.length - 1 : current - 1));
+$('#tourNow').addEventListener('click', () => current >= 0 && goTo(current, { open: true }));
+
+// ── Picking: hover, click painting, click floor ────────────
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const tag = $('#hoverTag');
+
+const marker = new THREE.Mesh(
+  new THREE.RingGeometry(0.22, 0.27, 48),
+  new THREE.MeshBasicMaterial({ color: '#1f1b17', transparent: true, opacity: 0.35, depthWrite: false })
+);
+marker.rotation.x = -Math.PI / 2;
+marker.visible = false;
+scene.add(marker);
+
+function pick(x, y) {
+  ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([...world.clickables, world.floor], false);
+  return hits[0];
+}
+
+function hideHover() {
+  tag.classList.remove('show');
+  canvas.classList.remove('pointing');
+  marker.visible = false;
+}
+
+let hoverQueued = null;
+canvas.addEventListener('pointermove', (e) => {
+  if (isTouch || !world || !walker.enabled || walker.drag) return hideHover();
+  hoverQueued = [e.clientX, e.clientY];
+});
+function processHover() {
+  if (!hoverQueued) return;
+  const [x, y] = hoverQueued;
+  hoverQueued = null;
+  const hit = pick(x, y);
+  const p = hit?.object.userData.painting;
+  canvas.classList.toggle('pointing', !!p);
+  if (p) {
+    tag.innerHTML = `${p.art.title}<small>Click to view up close</small>`;
+    tag.style.left = x + 'px';
+    tag.style.top = y + 'px';
+    tag.classList.add('show');
+    marker.visible = false;
+  } else {
+    tag.classList.remove('show');
+    marker.visible = !!hit && hit.distance < 25;
+    if (hit) marker.position.set(hit.point.x, 0.005, hit.point.z);
+  }
+}
+canvas.addEventListener('pointerleave', hideHover);
+
+canvas.addEventListener('pointerup', (e) => {
+  if (!world || !walker.enabled || busy || walker.moved > 8) return;
+  const hit = pick(e.clientX, e.clientY);
+  if (!hit) return;
+  const p = hit.object.userData.painting;
+  if (p) return goTo(p.index, { open: true });
+  // walk to the clicked spot on the floor
+  const b = world.bounds;
+  const to = new THREE.Vector3(
+    THREE.MathUtils.clamp(hit.point.x, b.minX, b.maxX),
+    HALL.eye,
+    THREE.MathUtils.clamp(hit.point.z, b.minZ, b.maxZ)
+  );
+  walker.flyTo(to, walker.yaw, walker.pitch, flightTime(to));
+});
+
+// keep "current" in sync with where the visitor actually is
+function nearestPainting() {
+  let best = -1, bestD = 3.5;
+  world.paintings.forEach((p, i) => {
+    const d = Math.abs(p.center.z - walker.pos.z);
+    if (d < bestD) (bestD = d), (best = i);
+  });
+  return best;
+}
+
+// ── Panels ──────────────────────────────────────────────────
+const panel = $('#panel');
+function openPanel(name) {
+  panel.hidden = false;
+  panel.querySelectorAll('.panel-body').forEach((b) => b.classList.toggle('active', b.dataset.for === name));
+  walker.enabled = false;
+}
+function closePanel() {
+  panel.hidden = true;
+  if (!viewer.isOpen && !busy) walker.enabled = true;
+}
+document.querySelectorAll('[data-panel]').forEach((b) => b.addEventListener('click', () => openPanel(b.dataset.panel)));
+$('[data-panel-close]').addEventListener('click', closePanel);
+panel.addEventListener('click', (e) => e.target === panel && closePanel());
+addEventListener('keydown', (e) => e.key === 'Escape' && !panel.hidden && closePanel());
+$('[data-home]').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!walker.enabled) return;
+  current = -1;
+  updateTour();
+  const to = new THREE.Vector3(0, HALL.eye, -2.6);
+  walker.flyTo(to, 0, 0, flightTime(to));
+});
+
+$('#mailLink').href = `mailto:${artist.email}`;
+$('#mailLink').textContent = `Email ${artist.email}`;
+$('#instaLink').href = artist.instagram;
+
+function buildCollectionGrid() {
+  const grid = $('#grid');
+  artworks.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<img src="${a.image}" alt="" loading="lazy" /><strong></strong><span></span>`;
+    b.querySelector('strong').textContent = a.title;
+    b.querySelector('span').textContent = `${a.year} · ${a.medium}`;
+    b.addEventListener('click', () => {
+      closePanel();
+      goTo(i, { open: true });
+    });
+    grid.appendChild(b);
+  });
+}
+
+// ── Loop ────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  walker.update(dt);
+  if (world) {
+    processHover();
+    if (walker.enabled && !busy && !walker.flight) {
+      const n = nearestPainting();
+      if (n !== -1 && n !== current) {
+        current = n;
+        updateTour();
+      }
+    }
+  }
+  renderer.render(scene, camera);
+});
+
+load();
+
+// handy for testing in the console
+window.__gallery = { goTo, walker, viewer };
