@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 export const artworks = [
   {
-    image: '/artworks/01-dawn.jpg',
+    image: 'artworks/01-dawn.jpg',
     title: 'First Light',
     year: 2025,
     medium: 'Acrylic on canvas',
@@ -16,7 +16,7 @@ export const artworks = [
     available: true,
   },
   {
-    image: '/artworks/02-river.jpg',
+    image: 'artworks/02-river.jpg',
     title: 'Where the River Rests',
     year: 2025,
     medium: 'Oil on canvas',
@@ -25,7 +25,7 @@ export const artworks = [
     available: true,
   },
   {
-    image: '/artworks/03-marigold.jpg',
+    image: 'artworks/03-marigold.jpg',
     title: 'Marigold',
     year: 2024,
     medium: 'Acrylic on board',
@@ -34,7 +34,7 @@ export const artworks = [
     available: false,
   },
   {
-    image: '/artworks/04-monsoon.jpg',
+    image: 'artworks/04-monsoon.jpg',
     title: 'Monsoon Garden',
     year: 2024,
     medium: 'Mixed media',
@@ -43,7 +43,7 @@ export const artworks = [
     available: true,
   },
   {
-    image: '/artworks/05-dusk.jpg',
+    image: 'artworks/05-dusk.jpg',
     title: 'Dusk, Unspoken',
     year: 2024,
     medium: 'Oil on canvas',
@@ -52,7 +52,7 @@ export const artworks = [
     available: true,
   },
   {
-    image: '/artworks/06-bloom.jpg',
+    image: 'artworks/06-bloom.jpg',
     title: 'Bloom',
     year: 2023,
     medium: 'Watercolour',
@@ -61,7 +61,7 @@ export const artworks = [
     available: false,
   },
   {
-    image: '/artworks/07-indigo.jpg',
+    image: 'artworks/07-indigo.jpg',
     title: 'Indigo Dreams',
     year: 2023,
     medium: 'Acrylic on canvas',
@@ -70,7 +70,7 @@ export const artworks = [
     available: true,
   },
   {
-    image: '/artworks/08-earth.jpg',
+    image: 'artworks/08-earth.jpg',
     title: 'Terracotta',
     year: 2023,
     medium: 'Oil on linen',
@@ -79,7 +79,7 @@ export const artworks = [
     available: true,
   },
   {
-    image: '/artworks/09-silence.jpg',
+    image: 'artworks/09-silence.jpg',
     title: 'Silence',
     year: 2022,
     medium: 'Charcoal & acrylic',
@@ -88,7 +88,7 @@ export const artworks = [
     available: false,
   },
   {
-    image: '/artworks/10-festival.jpg',
+    image: 'artworks/10-festival.jpg',
     title: 'Festival Night',
     year: 2022,
     medium: 'Acrylic on canvas',

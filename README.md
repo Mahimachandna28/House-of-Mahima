@@ -32,7 +32,7 @@ npm run preview    # preview the production build
 
 ```js
 {
-  image: '/artworks/my-new-painting.jpg',
+  image: 'artworks/my-new-painting.jpg',
   title: 'My New Painting',
   year: 2026,
   medium: 'Oil on canvas',
