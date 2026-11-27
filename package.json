@@ -18,8 +18,8 @@
   },
   "homepage": "https://github.com/Mahimachandna28/House-of-Mahima#readme",
   "dependencies": {
-    "@fontsource/cormorant-garamond": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
+    "@fontsource/bodoni-moda": "^5.3.0",
+    "@fontsource/jost": "^5.3.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

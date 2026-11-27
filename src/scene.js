@@ -34,7 +34,7 @@ export function buildGallery(scene, artworks, textures, artist) {
 
   const world = { paintings: [], clickables: [], floor: null, length: L, center: C };
 
-  scene.background = new THREE.Color('#14110e');
+  scene.background = new THREE.Color('#1e171b');
 
   // ── Lights ────────────────────────────────────────────────
   scene.add(new THREE.HemisphereLight('#fff6ea', '#8a7660', 2.4));
@@ -51,7 +51,7 @@ export function buildGallery(scene, artworks, textures, artist) {
   const floorMat = new THREE.MeshStandardMaterial({ map: T.woodFloor([floorTile, floorTile]), roughness: 0.55 });
   const ceilMat = new THREE.MeshStandardMaterial({ color: '#f6f2ea', roughness: 1, side: THREE.DoubleSide });
   const trimMat = new THREE.MeshStandardMaterial({ color: '#d9d2c4', roughness: 0.8 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: '#1c1916', roughness: 0.45, metalness: 0.1 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#1c1815', roughness: 0.45, metalness: 0.1 });
   const matboardMat = new THREE.MeshStandardMaterial({ color: '#faf8f3', roughness: 0.9 });
   const woodMat = new THREE.MeshStandardMaterial({ color: '#8a5a36', roughness: 0.6 });
   const darkMat = new THREE.MeshStandardMaterial({ color: '#231f1b', roughness: 0.5 });
@@ -133,8 +133,8 @@ export function buildGallery(scene, artworks, textures, artist) {
         w: 2048,
         h: 352,
         lines: [
-          { text: artist.studio.toUpperCase(), font: `500 150px ${T.FONTS.SERIF}`, color: '#2a241f', y: 0.42, spacing: '28px' },
-          { text: artist.tagline.toUpperCase(), font: `400 44px ${T.FONTS.SANS}`, color: '#7a6e61', y: 0.86, spacing: '14px' },
+          { text: artist.studio.toUpperCase(), font: `400 132px ${T.FONTS.SERIF}`, color: '#1c1815', y: 0.42, spacing: '22px' },
+          { text: artist.tagline.toUpperCase(), font: `400 40px ${T.FONTS.SANS}`, color: '#7d6542', y: 0.86, spacing: '16px' },
         ],
       }),
     })
@@ -188,8 +188,8 @@ export function buildGallery(scene, artworks, textures, artist) {
         w: 2048,
         h: 682,
         lines: [
-          { text: artist.studio, font: `italic 400 170px ${T.FONTS.SERIF}`, color: '#2a241f', y: 0.36 },
-          { text: 'THANK YOU FOR VISITING', font: `400 48px ${T.FONTS.SANS}`, color: '#7a6e61', y: 0.66, spacing: '16px' },
+          { text: artist.studio, font: `400 150px ${T.FONTS.SERIF}`, color: '#1c1815', y: 0.36 },
+          { text: 'Thank you for visiting', font: `italic 400 64px ${T.FONTS.SERIF}`, color: '#7d6542', y: 0.66 },
         ],
       }),
     })

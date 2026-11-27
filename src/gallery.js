@@ -47,11 +47,10 @@ const enterLabel = enterBtn.querySelector('.enter-label');
 
 async function load() {
   await Promise.all([
-    document.fonts.load('500 40px "Cormorant Garamond"'),
-    document.fonts.load('italic 400 40px "Cormorant Garamond"'),
-    document.fonts.load('600 40px "Cormorant Garamond"'),
-    document.fonts.load('400 20px Inter'),
-    document.fonts.load('500 20px Inter'),
+    document.fonts.load('400 40px "Bodoni Moda"'),
+    document.fonts.load('italic 400 40px "Bodoni Moda"'),
+    document.fonts.load('400 20px Jost'),
+    document.fonts.load('500 20px Jost'),
   ]).catch(() => {});
 
   const manager = new THREE.LoadingManager();
@@ -84,8 +83,8 @@ enterBtn.addEventListener('click', async () => {
   $('#topbar').classList.add('show');
   $('#hud').classList.add('show');
   $('#hint').textContent = isTouch
-    ? 'Drag to look · tap the floor to walk · tap a painting'
-    : 'Drag to look · W A S D or ↑ ↓ to walk · click the floor to walk there · click a painting';
+    ? 'Drag to look around, tap the floor to walk, tap a painting to view it'
+    : 'Drag to look around. Walk with W A S D or the arrow keys, or click the floor. Click a painting to view it.';
   setTimeout(() => $('#hint').classList.add('faded'), 12000);
 });
 
@@ -159,7 +158,7 @@ const viewer = new Viewer($('#viewer'), artist, {
 // ── Tour controls ───────────────────────────────────────────
 function updateTour() {
   const a = artworks[current];
-  $('#tourNow').textContent = a ? `${String(current + 1).padStart(2, '0')} · ${a.title}` : 'Begin the tour';
+  $('#tourNow').textContent = a ? a.title : 'Begin the tour';
 }
 $('#tourNext').addEventListener('click', () => goTo(current + 1));
 $('#tourPrev').addEventListener('click', () => goTo(current < 0 ? artworks.length - 1 : current - 1));
@@ -204,7 +203,7 @@ function processHover() {
   const p = hit?.object.userData.painting;
   canvas.classList.toggle('pointing', !!p);
   if (p) {
-    tag.innerHTML = `${p.art.title}<small>Click to view up close</small>`;
+    tag.innerHTML = `${p.art.title}<small>Click to view</small>`;
     tag.style.left = x + 'px';
     tag.style.top = y + 'px';
     tag.classList.add('show');

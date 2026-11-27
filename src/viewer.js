@@ -94,7 +94,7 @@ export class Viewer {
     badge.classList.toggle('sold', !a.available);
     const enquire = r.querySelector('.v-enquire');
     enquire.href = `mailto:${this.artist.email}?subject=${encodeURIComponent(`Enquiry: "${a.title}" (${a.year})`)}`;
-    enquire.textContent = a.available ? `Enquire about this piece${a.price ? ` · ${a.price}` : ''}` : 'Ask about prints & commissions';
+    enquire.textContent = a.available ? `Enquire about this painting${a.price ? `, ${a.price}` : ''}` : 'Ask about prints and commissions';
     this.img.src = a.image;
     this.img.alt = `${a.title}, ${a.year}. ${a.medium}.`;
     this.reset();
