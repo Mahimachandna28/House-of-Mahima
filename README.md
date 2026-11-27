@@ -98,5 +98,8 @@ public/artworks/      artwork images
 
 ## Deploy
 
-**Netlify / Vercel / Cloudflare Pages:** import this GitHub repo. Use build command `npm run build`
-and output folder `dist`.
+The site is set up for **Vercel** (`vercel.json`): import this GitHub repo at vercel.com/new and
+click Deploy, with no settings to change. Every push to `main` then redeploys the live site
+automatically. Pages get clean addresses such as `/about` and `/shop`.
+
+Netlify or Cloudflare Pages work too: build command `npm run build`, output folder `dist`.
