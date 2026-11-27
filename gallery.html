@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Gallery · House of Mahima</title>
+    <meta name="description" content="House of Mahima: a walk-through online exhibition of original artworks by Mahima Chandna." />
+    <meta property="og:title" content="House of Mahima" />
+    <meta property="og:description" content="Step inside and walk through the exhibition." />
+    <meta name="theme-color" content="#14110e" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D gallery. Use the Collection menu for a list of all works."></canvas>
+
+    <!-- Entrance -->
+    <section class="intro" id="intro">
+      <a class="intro-back" href="index.html">← Back to the website</a>
+      <div class="intro-inner">
+        <p class="eyebrow">Works by Mahima</p>
+        <h1>House of Mahima</h1>
+        <p class="lede">An exhibition you can walk through.</p>
+        <button class="btn-enter" id="enter" disabled>
+          <span class="enter-label">Opening the doors…</span>
+        </button>
+        <p class="intro-foot">Walk the hall, then click any painting to see it up close.</p>
+      </div>
+    </section>
+
+    <!-- Top bar -->
+    <header class="topbar" id="topbar">
+      <a class="brand" href="index.html">House <em>of</em> Mahima</a>
+      <nav>
+        <button data-panel="collection">Collection</button>
+        <button data-home>Entrance</button>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
+
+    <!-- Hover label -->
+    <div class="hover-tag" id="hoverTag"></div>
+
+    <!-- Bottom HUD -->
+    <footer class="hud" id="hud">
+      <p class="hint" id="hint"></p>
+      <div class="tour">
+        <button class="round" id="tourPrev" aria-label="Previous artwork">‹</button>
+        <div class="tour-now" id="tourNow">Begin the tour</div>
+        <button class="round" id="tourNext" aria-label="Next artwork">›</button>
+      </div>
+    </footer>
+
+    <!-- partial:viewer -->
+
+    <!-- Panels -->
+    <section class="panel" id="panel" hidden>
+      <div class="panel-card">
+        <button class="panel-close" data-panel-close aria-label="Close">✕</button>
+        <div class="panel-body" data-for="collection">
+          <h2>The Collection</h2>
+          <p class="muted">Choose a work and you'll be walked straight to it.</p>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/gallery.js"></script>
+  </body>
+</html>

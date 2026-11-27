@@ -1,11 +1,8 @@
 import * as THREE from 'three';
-import '@fontsource/cormorant-garamond/400.css';
-import '@fontsource/cormorant-garamond/400-italic.css';
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/cormorant-garamond/600.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import './style.css';
+import './fonts.js';
+import './styles/base.css';
+import './styles/viewer.css';
+import './styles/gallery.css';
 
 import { artworks, artist } from './artworks.js';
 import { buildGallery, HALL } from './scene.js';
@@ -150,6 +147,13 @@ const viewer = new Viewer($('#viewer'), artist, {
     await viewer.close(true);
     goTo(current + dir, { open: true });
   },
+  // send enquiries to the shop's enquiry form, with this work preselected
+  onEnquire: (art) => {
+    try {
+      sessionStorage.setItem('enquire', JSON.stringify({ interest: art.available ? 'original' : 'print', title: art.title }));
+    } catch {}
+    location.href = 'shop.html#enquire';
+  },
 });
 
 // ── Tour controls ───────────────────────────────────────────
@@ -260,9 +264,6 @@ $('[data-home]').addEventListener('click', (e) => {
   walkTo(to, 0, 0);
 });
 
-$('#mailLink').href = `mailto:${artist.email}`;
-$('#mailLink').textContent = `Email ${artist.email}`;
-$('#instaLink').href = artist.instagram;
 
 function buildCollectionGrid() {
   const grid = $('#grid');

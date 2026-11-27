@@ -1,110 +1,118 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>House of Mahima — Works by Mahima</title>
-    <meta name="description" content="House of Mahima: a walk-through online exhibition of original artworks by Mahima Chandna." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>House of Mahima · Works by Mahima</title>
+    <meta name="description" content="House of Mahima: original paintings by Mahima Chandna. Walk through the online exhibition, buy originals and prints, or commission a painting." />
     <meta property="og:title" content="House of Mahima" />
-    <meta property="og:description" content="Step inside and walk through the exhibition." />
+    <meta property="og:description" content="Original paintings about colour, memory and quiet moments." />
     <meta name="theme-color" content="#14110e" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <canvas id="scene" aria-label="3D gallery. Use the Collection menu for a list of all works."></canvas>
+  <body data-page="home" class="on-dark">
+    <!-- partial:header -->
 
-    <!-- Entrance -->
-    <section class="intro" id="intro">
-      <div class="intro-inner">
-        <p class="eyebrow">Works by Mahima</p>
-        <h1>House of Mahima</h1>
-        <p class="lede">An exhibition you can walk through.</p>
-        <button class="btn-enter" id="enter" disabled>
-          <span class="enter-label">Opening the doors…</span>
-        </button>
-        <p class="intro-foot">Walk the hall, then click any painting to see it up close.</p>
-      </div>
-    </section>
-
-    <!-- Top bar -->
-    <header class="topbar" id="topbar">
-      <a class="brand" href="#" data-home>House <em>of</em> Mahima</a>
-      <nav>
-        <button data-panel="collection">Collection</button>
-        <button data-panel="about">About</button>
-        <button data-panel="contact">Contact</button>
-      </nav>
-    </header>
-
-    <!-- Hover label -->
-    <div class="hover-tag" id="hoverTag"></div>
-
-    <!-- Bottom HUD -->
-    <footer class="hud" id="hud">
-      <p class="hint" id="hint"></p>
-      <div class="tour">
-        <button class="round" id="tourPrev" aria-label="Previous artwork">‹</button>
-        <div class="tour-now" id="tourNow">Begin the tour</div>
-        <button class="round" id="tourNext" aria-label="Next artwork">›</button>
-      </div>
-    </footer>
-
-    <!-- Artwork detail -->
-    <section class="viewer" id="viewer" hidden aria-modal="true" role="dialog" aria-label="Artwork details">
-      <div class="viewer-stage">
-        <img class="viewer-img" alt="" draggable="false" />
-        <div class="zoom-ctrls">
-          <button data-zoom-out aria-label="Zoom out">−</button>
-          <button data-zoom-reset aria-label="Reset zoom">⤢</button>
-          <button data-zoom-in aria-label="Zoom in">+</button>
+    <main id="main">
+      <!-- Hero: a spotlit wall with the featured works -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">Works by Mahima</p>
+            <h1>House <em>of</em> Mahima</h1>
+            <p class="lede">Original paintings about colour, memory and the quiet moments most of us walk past.</p>
+            <div class="actions">
+              <a class="btn btn-solid" href="gallery.html">Step into the gallery →</a>
+              <a class="btn btn-ghost" href="shop.html">Shop the collection</a>
+            </div>
+          </div>
+          <div class="hero-art">
+            <div class="hero-stack" id="heroStack"></div>
+            <p class="hero-caption" id="heroCaption" aria-live="polite"></p>
+          </div>
         </div>
-        <p class="zoom-hint">Scroll or pinch to zoom · drag to look closer · double-click to reset</p>
-      </div>
-      <aside class="viewer-info">
-        <p class="v-index"></p>
-        <h2 class="v-title"></h2>
-        <dl class="v-meta">
-          <div><dt>Year</dt><dd class="v-year"></dd></div>
-          <div><dt>Medium</dt><dd class="v-medium"></dd></div>
-          <div><dt>Size</dt><dd class="v-size"></dd></div>
-        </dl>
-        <p class="v-desc"></p>
-        <p><span class="v-status"></span></p>
-        <a class="btn-primary v-enquire" href="#">Enquire</a>
-        <div class="v-nav">
-          <button data-prev>‹ Previous</button>
-          <button data-next>Next ›</button>
-        </div>
-      </aside>
-      <button class="v-close" data-close aria-label="Back to the gallery">✕ <span>Back to gallery</span></button>
-    </section>
+        <a class="scroll-cue" href="#statement">Scroll ↓</a>
+      </section>
 
-    <!-- Panels -->
-    <section class="panel" id="panel" hidden>
-      <div class="panel-card">
-        <button class="panel-close" data-panel-close aria-label="Close">✕</button>
-        <div class="panel-body" data-for="collection">
-          <h2>The Collection</h2>
-          <p class="muted">Choose a work and you'll be walked straight to it.</p>
-          <div class="grid" id="grid"></div>
+      <!-- Statement -->
+      <section class="band" id="statement">
+        <div class="wrap statement reveal">
+          <p class="eyebrow">The artist</p>
+          <div>
+            <p class="quote" data-statement></p>
+            <p><a class="text-link" href="about.html">Read Mahima's story →</a></p>
+          </div>
         </div>
-        <div class="panel-body" data-for="about">
-          <h2>About Mahima</h2>
-          <p>
-            Mahima Chandna is an artist working in paint and mixed media. Her work is about
-            colour, memory and quiet moments: the light before morning, the first rain, festival nights.
-          </p>
-          <p class="muted">(Replace this with Mahima's own words: her story, training, exhibitions and press.)</p>
-        </div>
-        <div class="panel-body" data-for="contact">
-          <h2>Get in touch</h2>
-          <p>For purchases, commissions, prints and collaborations:</p>
-          <p><a class="btn-primary" id="mailLink" href="#">Email Mahima</a></p>
-          <p><a class="link" id="instaLink" href="#" target="_blank" rel="noopener">Instagram ↗</a></p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <script type="module" src="/src/main.js"></script>
+      <!-- Selected works -->
+      <section class="band white" id="works">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow">Selected works</p>
+              <h2>From the <em>collection</em></h2>
+            </div>
+            <a class="text-link" href="shop.html">See what's available →</a>
+          </div>
+          <div class="works" id="featuredWorks"></div>
+        </div>
+      </section>
+
+      <!-- Virtual exhibition -->
+      <section class="band dark">
+        <div class="wrap exhibit">
+          <a class="exhibit-shot reveal" href="gallery.html">
+            <img src="images/gallery-preview.jpg" alt="Inside the House of Mahima virtual gallery: a curved, sunlit hall with framed paintings on both walls" loading="lazy" width="1440" height="740" />
+            <span>Enter the 3D gallery →</span>
+          </a>
+          <div class="reveal">
+            <p class="eyebrow">The virtual exhibition</p>
+            <h2>Walk through the <em>gallery</em></h2>
+            <p class="muted">A gallery you can explore from anywhere: step through the doors and wander a curved, sunlit hall, the way you would on an opening night.</p>
+            <ul class="how">
+              <li><b>1</b><span>Drag to look around, and walk with your keys or by clicking the floor.</span></li>
+              <li><b>2</b><span>Click any painting to walk right up to it.</span></li>
+              <li><b>3</b><span>Zoom in close enough to see every brushstroke.</span></li>
+            </ul>
+            <div class="actions"><a class="btn btn-solid" href="gallery.html">Step into the gallery →</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Commissions teaser -->
+      <section class="band">
+        <div class="wrap split">
+          <div class="reveal">
+            <p class="eyebrow">Commissions</p>
+            <h2>A painting made <em>for you</em></h2>
+            <p data-commission-intro></p>
+            <ul class="ticks">
+              <li>Concept sketch and a fixed price before anything begins</li>
+              <li>Progress photos while it's being painted</li>
+              <li>Signed, varnished, and delivered with a certificate</li>
+            </ul>
+            <p class="from">From <b data-commission-from></b></p>
+            <div class="actions">
+              <a class="btn btn-solid" href="shop.html#commissions">How commissions work</a>
+            </div>
+          </div>
+          <button class="frame reveal" id="commissionArt" aria-label="View artwork"></button>
+        </div>
+      </section>
+
+      <!-- Contact CTA -->
+      <section class="band-tight white">
+        <div class="wrap cta reveal">
+          <h2>Have a question or an idea?</h2>
+          <p class="muted">For originals, prints, commissions or collaborations, Mahima replies personally.</p>
+          <div class="actions"><a class="btn btn-solid" href="contact.html">Get in touch</a></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- partial:footer -->
+    <!-- partial:viewer -->
+    <script type="module" src="/src/site.js"></script>
   </body>
 </html>

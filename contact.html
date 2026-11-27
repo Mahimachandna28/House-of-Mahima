@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact · House of Mahima</title>
+    <meta name="description" content="Get in touch with Mahima Chandna about originals, prints, commissions or collaborations." />
+    <meta name="theme-color" content="#f2eee5" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body data-page="contact">
+    <!-- partial:header -->
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap form-shell">
+          <div>
+            <p class="eyebrow">Contact</p>
+            <h1>Say <em>hello</em></h1>
+            <p class="lede">Questions about a painting, a commission idea, or a collaboration: Mahima reads every message herself.</p>
+            <ul class="contact-list">
+              <li><span>Email</span><a data-email href="#"></a></li>
+              <li><span>Instagram</span><a data-instagram data-instagram-handle href="#" target="_blank" rel="noopener"></a></li>
+              <li><span>Studio</span><b data-city></b></li>
+              <li><span>Replies</span><b>Within 2 working days</b></li>
+            </ul>
+          </div>
+          <form class="form" id="contactForm" data-form="contact" novalidate style="align-content: start">
+            <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" required /></div>
+            <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required /></div>
+            <div class="field full">
+              <label for="c-subject">What's it about?</label>
+              <select id="c-subject" name="subject">
+                <option>A question about a painting</option>
+                <option>Commission enquiry</option>
+                <option>Prints</option>
+                <option>Collaboration or exhibition</option>
+                <option>Press</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div class="field full"><label for="c-msg">Message</label><textarea id="c-msg" name="message" required></textarea></div>
+            <div class="form-foot">
+              <button class="btn btn-solid" type="submit">Send message</button>
+              <p class="form-status" role="status"></p>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="band white">
+        <div class="wrap statement">
+          <p class="eyebrow">Good to know</p>
+          <div class="reveal">
+            <h2>Questions, <em>answered</em></h2>
+            <div class="faq" id="faq"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- partial:footer -->
+    <!-- partial:viewer -->
+    <script type="module" src="/src/site.js"></script>
+  </body>
+</html>

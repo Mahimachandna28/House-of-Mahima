@@ -3,11 +3,13 @@
  * double-click) and pannable, with its story beside it.
  */
 export class Viewer {
-  constructor(root, artist, { onClose, onStep }) {
+  constructor(root, artist, { onClose, onStep, onEnquire }) {
     this.root = root;
     this.artist = artist;
     this.onClose = onClose;
     this.onStep = onStep;
+    this.onEnquire = onEnquire; // optional: replaces the default mailto link
+    this.current = null;
     this.stage = root.querySelector('.viewer-stage');
     this.img = root.querySelector('.viewer-img');
     this.scale = 1;
@@ -17,6 +19,11 @@ export class Viewer {
     this.isOpen = false;
 
     root.querySelector('[data-close]').addEventListener('click', () => this.close());
+    root.querySelector('.v-enquire').addEventListener('click', (e) => {
+      if (!this.onEnquire) return;
+      e.preventDefault();
+      this.onEnquire(this.current);
+    });
     root.querySelector('[data-prev]').addEventListener('click', () => this.onStep(-1));
     root.querySelector('[data-next]').addEventListener('click', () => this.onStep(1));
     root.querySelector('[data-zoom-in]').addEventListener('click', () => this.zoomAt(1.6));
@@ -74,6 +81,7 @@ export class Viewer {
 
   open(painting, total) {
     const a = painting.art;
+    this.current = a;
     const r = this.root;
     r.querySelector('.v-index').textContent = `${String(painting.index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     r.querySelector('.v-title').textContent = a.title;
@@ -86,7 +94,7 @@ export class Viewer {
     badge.classList.toggle('sold', !a.available);
     const enquire = r.querySelector('.v-enquire');
     enquire.href = `mailto:${this.artist.email}?subject=${encodeURIComponent(`Enquiry: "${a.title}" (${a.year})`)}`;
-    enquire.textContent = a.available ? 'Enquire about this piece' : 'Ask about prints & commissions';
+    enquire.textContent = a.available ? `Enquire about this piece${a.price ? ` · ${a.price}` : ''}` : 'Ask about prints & commissions';
     this.img.src = a.image;
     this.img.alt = `${a.title}, ${a.year}. ${a.medium}.`;
     this.reset();

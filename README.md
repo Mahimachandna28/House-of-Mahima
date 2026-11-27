@@ -1,10 +1,16 @@
 # House of Mahima
 
-*Works by Mahima*: a walk-through 3D online exhibition.
+*Works by Mahima*: the website of artist Mahima Chandna, with a walk-through 3D exhibition.
 
-Visitors arrive in a dim courtyard facing the gallery doors and step inside a sunlit hall. They can
-walk freely among the framed paintings. Clicking a painting walks them up to it and opens a
-full-screen detail view, where they can zoom in to see brushwork and read the story behind the piece.
+| Page | What's there |
+|---|---|
+| **Home** (`index.html`) | Spotlit hero, artist statement, selected works, gallery invitation, commissions teaser |
+| **The Gallery** (`gallery.html`) | 3D exhibition: step through the doors, walk a curved hall, click a painting to zoom in |
+| **About** (`about.html`) | Bio, story, artist statement, milestones |
+| **Shop & Commissions** (`shop.html`) | Originals with prices, sold works, prints, how commissions work, enquiry form |
+| **Contact** (`contact.html`) | Contact form, email, Instagram, FAQs |
+
+Clicking any artwork, on any page, opens a zoomable detail view.
 
 ## Tech stack
 
@@ -14,6 +20,7 @@ full-screen detail view, where they can zoom in to see brushwork and read the st
 | Build / dev server | [Vite](https://vite.dev) |
 | Fonts | Cormorant Garamond + Inter (self-hosted via Fontsource) |
 | Language | Plain JavaScript + CSS, no framework needed |
+| Pages | Vite multi-page build; shared header/footer in `src/partials/` |
 | Hosting | Any static host: Netlify, Vercel, Cloudflare Pages or GitHub Pages |
 
 ## Run it locally
@@ -43,8 +50,18 @@ npm run preview    # preview the production build
 ```
 
 The hall grows automatically to fit the number of works. Paintings alternate between the left and
-right walls in the order they appear in the list. Edit the `artist` block at the bottom of the same
-file to set the real email and Instagram.
+right walls in the order they appear in the list. Add `price: '₹20,000'` to show a price in the shop,
+and `featured: true` to show a work on the home page.
+
+The same file holds the rest of the site's words: `artist` (email, Instagram, city), `about`
+(bio, statement, milestones), `prints`, `commissions` and `faqs`. Put a photo of Mahima at
+`public/images/mahima.jpg` and the About page uses it automatically.
+
+### Making the forms deliver to an inbox
+
+Out of the box, the contact and enquiry forms open the visitor's email app with the message written
+out. To receive them directly instead, create a free form at [Formspree](https://formspree.io)
+and paste its endpoint into `artist.formEndpoint`, e.g. `'https://formspree.io/f/abcdwxyz'`.
 
 > The images in `public/artworks/` now are generated placeholders (see
 > `scripts/make_placeholders.py`). Replace them with real artwork.
@@ -63,14 +80,19 @@ file to set the real email and Instagram.
 ## Project layout
 
 ```
-index.html            page shell: entrance, top bar, detail view, panels
-src/main.js           app wiring: loading, entering, picking, tour, panels
+index.html            home page
+about.html, shop.html, contact.html
+gallery.html          the 3D exhibition page
+src/site.js           website pages: menu, artwork grids, shop, forms
+src/forms.js          contact / enquiry form sending
+src/partials/         header, footer and detail-view markup shared by all pages
+src/styles/           base, site, gallery and viewer styles
+src/gallery.js        3D gallery wiring: loading, entering, picking, tour
 src/scene.js          builds the gallery: hall, doorway, lights, frames, labels
 src/walker.js         first-person movement + smooth camera "walks"
 src/viewer.js         zoomable artwork detail view
 src/textures.js       generated textures (wood floor, plaster, wall labels, lettering)
-src/artworks.js       ← the collection: edit this
-src/style.css         all styling
+src/artworks.js       ← the collection and all site text: edit this
 public/artworks/      artwork images
 ```
 

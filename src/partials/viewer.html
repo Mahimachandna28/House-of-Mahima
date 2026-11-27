@@ -1,0 +1,29 @@
+<!-- Artwork detail -->
+<section class="viewer" id="viewer" hidden aria-modal="true" role="dialog" aria-label="Artwork details">
+  <div class="viewer-stage">
+    <img class="viewer-img" alt="" draggable="false" />
+    <div class="zoom-ctrls">
+      <button data-zoom-out aria-label="Zoom out">−</button>
+      <button data-zoom-reset aria-label="Reset zoom">⤢</button>
+      <button data-zoom-in aria-label="Zoom in">+</button>
+    </div>
+    <p class="zoom-hint">Scroll or pinch to zoom · drag to look closer · double-click to reset</p>
+  </div>
+  <aside class="viewer-info">
+    <p class="v-index"></p>
+    <h2 class="v-title"></h2>
+    <dl class="v-meta">
+      <div><dt>Year</dt><dd class="v-year"></dd></div>
+      <div><dt>Medium</dt><dd class="v-medium"></dd></div>
+      <div><dt>Size</dt><dd class="v-size"></dd></div>
+    </dl>
+    <p class="v-desc"></p>
+    <p><span class="v-status"></span></p>
+    <a class="btn-primary v-enquire" href="#">Enquire</a>
+    <div class="v-nav">
+      <button data-prev>‹ Previous</button>
+      <button data-next>Next ›</button>
+    </div>
+  </aside>
+  <button class="v-close" data-close aria-label="Back to the gallery">✕ <span>Back to gallery</span></button>
+</section>
