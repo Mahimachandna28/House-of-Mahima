@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-const SERIF = '"Bodoni Moda", Didot, Georgia, serif';
-const SANS = 'Jost, Futura, system-ui, sans-serif';
+const SERIF = '"Cormorant Garamond", Georgia, serif';
+const SANS = 'Inter, system-ui, sans-serif';
 
 function canvas(w, h) {
   const c = document.createElement('canvas');
@@ -94,7 +94,7 @@ export function plaque(art, index) {
   g.font = `500 22px ${SANS}`;
   g.fillText(String(index + 1).padStart(2, '0'), 40, 60);
   g.fillStyle = '#1f1b17';
-  g.font = `400 44px ${SERIF}`;
+  g.font = `600 50px ${SERIF}`;
   wrap(g, art.title, 40, 125, 560, 52, 2);
   g.fillStyle = '#4a433b';
   g.font = `400 26px ${SANS}`;
@@ -102,7 +102,7 @@ export function plaque(art, index) {
   g.fillText(art.medium, 40, 272);
   g.fillText(art.size, 40, 309);
   if (art.available) {
-    g.fillStyle = '#9a7b4f';
+    g.fillStyle = '#b5523b';
     g.beginPath();
     g.arc(592, 300, 9, 0, Math.PI * 2);
     g.fill();

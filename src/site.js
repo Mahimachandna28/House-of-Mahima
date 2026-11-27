@@ -15,20 +15,16 @@ const page = document.body.dataset.page;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // ── Header: active link, solid on scroll, mobile menu ───────
-$$(`[data-nav="${page}"]`).forEach((a) => a.setAttribute('aria-current', 'page'));
+$(`.site-nav [data-nav="${page}"]`)?.setAttribute('aria-current', 'page');
 const header = $('#siteHeader');
 const onScroll = () => header.classList.toggle('solid', scrollY > 30);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
-const menuBtn = $('#menuBtn');
-const setMenu = (open) => {
-  document.body.classList.toggle('menu-open', open);
-  menuBtn.setAttribute('aria-expanded', open);
-  menuBtn.textContent = open ? 'Close' : 'Menu';
-};
-menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
-$$('#menuPanel a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+$('#menuBtn').addEventListener('click', () => {
+  const open = document.body.classList.toggle('menu-open');
+  $('#menuBtn').setAttribute('aria-expanded', open);
+});
+$$('.site-nav a').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('menu-open')));
 
 // ── Artist details everywhere ───────────────────────────────
 $$('[data-email]').forEach((a) => ((a.href = `mailto:${artist.email}`), (a.textContent = artist.email)));
@@ -60,11 +56,8 @@ function view(art, set = artworks) {
   viewer.open({ index: at, art }, set.length);
 }
 
-const framed = (a) => `<div class="frame"><img src="${esc(a.image)}" alt="${esc(`${a.title}, ${a.year}. ${a.medium}.`)}" loading="lazy" /></div>`;
-
-// museum wall label: title, year, then medium and size
-const label = (a, extra = '') =>
-  `<span class="label"><span class="t">${esc(a.title)}</span><span>${esc(a.year)}</span><span>${esc(a.medium)}, ${esc(a.size)}</span>${extra}</span>`;
+const framed = (a, attrs = '') =>
+  `<div class="frame"${attrs}><img src="${esc(a.image)}" alt="${esc(`${a.title}, ${a.year}. ${a.medium}.`)}" loading="lazy" /></div>`;
 
 // ── Enquiry hand-off (works across pages) ───────────────────
 function goEnquire(interest, title) {
@@ -97,11 +90,11 @@ if (page === 'home') {
   const showHero = (i) => {
     $$('.frame', stack).forEach((f, k) => f.classList.toggle('show', k === i));
     const a = featured[i];
-    caption.innerHTML = `<i>${esc(a.title)}</i>, ${esc(a.year)}`;
+    caption.innerHTML = `<strong>${esc(a.title)}</strong>${esc(a.year)} · ${esc(a.medium)}`;
   };
   showHero(0);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => !viewer.isOpen && document.visibilityState === 'visible' && showHero((h = (h + 1) % featured.length)), 7000);
+    setInterval(() => !viewer.isOpen && document.visibilityState === 'visible' && showHero((h = (h + 1) % featured.length)), 5200);
   stack.addEventListener('click', (e) => {
     const b = e.target.closest('[data-i]');
     if (b) view(featured[+b.dataset.i], featured);
@@ -110,7 +103,10 @@ if (page === 'home') {
   // selected works
   $('#featuredWorks').innerHTML = featured
     .map(
-      (a, i) => `<button class="work" data-i="${i}">${framed(a)}${label(a)}</button>`
+      (a, i) => `<button class="work reveal" data-i="${i}">
+        ${framed(a)}
+        <span class="label"><strong>${esc(a.title)}</strong><span>${esc(a.year)} · ${esc(a.medium)} · ${esc(a.size)}</span></span>
+      </button>`
     )
     .join('');
   $('#featuredWorks').addEventListener('click', (e) => {
@@ -151,10 +147,11 @@ if (page === 'shop') {
 
   $('#originalsGrid').innerHTML = available
     .map(
-      (a, i) => `<article class="shop-card">
+      (a, i) => `<article class="shop-card reveal">
         <button class="open" data-i="${i}" aria-label="View ${esc(a.title)} up close">${framed(a)}</button>
-        <div class="card-foot">${label(a, `<span class="price">${esc(a.price || 'Price on request')}</span>`)}
-          <button class="text-link" data-buy="${i}" aria-label="Enquire about ${esc(a.title)}">Enquire</button></div>
+        <div class="label"><strong>${esc(a.title)}</strong><span>${esc(a.year)} · ${esc(a.medium)} · ${esc(a.size)}</span></div>
+        <div class="card-row"><span class="label"><span class="price">${esc(a.price || 'Price on request')}</span></span>
+          <button class="btn btn-ghost" data-buy="${i}">Enquire to buy</button></div>
       </article>`
     )
     .join('');
@@ -166,7 +163,7 @@ if (page === 'shop') {
   });
 
   $('#soldGrid').innerHTML = sold
-    .map((a, i) => `<button data-i="${i}"><img src="${esc(a.image)}" alt="" loading="lazy" /><span class="label"><span class="t">${esc(a.title)}</span><span>${esc(a.year)}, sold</span></span></button>`)
+    .map((a, i) => `<button data-i="${i}"><img src="${esc(a.image)}" alt="" loading="lazy" /><strong>${esc(a.title)}</strong><span>${esc(a.year)} · Sold</span></button>`)
     .join('');
   $('#soldGrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i]');
@@ -181,14 +178,14 @@ if (page === 'shop') {
 
   // enquiry form options
   const form = $('#enquiryForm');
-  const workOpts = (set) => set.map((a) => `<option value="${esc(a.title)}">${esc(a.title)}${a.price && a.available ? `, ${esc(a.price)}` : ''}</option>`).join('');
+  const workOpts = (set) => set.map((a) => `<option value="${esc(a.title)}">${esc(a.title)}${a.price && a.available ? ` · ${esc(a.price)}` : ''}</option>`).join('');
   const syncWorks = () => {
     const sel = form.artwork;
     const keep = sel.value;
     sel.innerHTML = form.interest.value === 'original' ? workOpts(available) : workOpts(artworks);
     if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
   };
-  form.print_size.innerHTML = prints.sizes.map((p) => `<option value="${esc(p.size)}">${esc(p.size)}, ${esc(p.dims)}, ${esc(p.price)}</option>`).join('');
+  form.print_size.innerHTML = prints.sizes.map((p) => `<option value="${esc(p.size)}">${esc(p.size)} · ${esc(p.dims)} · ${esc(p.price)}</option>`).join('');
   const syncFields = () => {
     const v = form.interest.value;
     $$('[data-show]', form).forEach((f) => (f.hidden = !f.dataset.show.split(' ').includes(v)));
@@ -217,3 +214,16 @@ if (page === 'contact') {
 }
 
 $$('form[data-form]').forEach((f) => setupForm(f, artist));
+
+// ── Reveal on scroll ────────────────────────────────────────
+const io = new IntersectionObserver(
+  (entries) =>
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    }),
+  { rootMargin: '0px 0px -8% 0px' }
+);
+$$('.reveal').forEach((el) => io.observe(el));

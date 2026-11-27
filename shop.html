@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Shop &amp; Commissions · House of Mahima</title>
     <meta name="description" content="Buy original paintings and signed prints by Mahima Chandna, or commission a painting made just for you." />
-    <meta name="theme-color" content="#f6f4f0" />
+    <meta name="theme-color" content="#f2eee5" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   </head>
   <body data-page="shop">
@@ -14,8 +14,9 @@
     <main id="main">
       <section class="page-hero">
         <div class="wrap">
-          <h1>Shop &amp; Commissions</h1>
-          <p class="lede">Original paintings, signed prints and works made to order. Every piece is signed, carefully packed and insured in transit.</p>
+          <p class="eyebrow">Shop &amp; Commissions</p>
+          <h1>Bring a painting <em>home</em></h1>
+          <p class="lede">Original works, signed prints, and paintings made to order. Every piece ships carefully packed, insured, and signed by Mahima.</p>
           <nav class="jump" aria-label="On this page">
             <a href="#originals">Originals</a>
             <a href="#prints">Prints</a>
@@ -26,17 +27,20 @@
       </section>
 
       <!-- Originals -->
-      <section class="band stone" id="originals">
+      <section class="band white" id="originals">
         <div class="wrap">
-          <div class="section-head">
-            <h2>Original paintings</h2>
-            <p class="muted small">Each work is one of a kind. Select a painting to view it closely.</p>
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow">Available now</p>
+              <h2>Original <em>paintings</em></h2>
+            </div>
+            <p class="muted small">One of a kind. Click a painting to see it up close.</p>
           </div>
-          <div class="hang" id="originalsGrid"></div>
+          <div class="shop-grid" id="originalsGrid"></div>
 
-          <div style="margin-top: clamp(88px, 10vw, 140px)">
+          <div class="reveal" style="margin-top: clamp(64px, 8vw, 110px)">
             <h3>In private collections</h3>
-            <p class="muted small" style="margin-bottom: 32px">These works have found homes. Prints of some are available on request.</p>
+            <p class="muted small" style="margin-bottom: 26px">These have found homes. Prints may be available, so just ask.</p>
             <div class="sold-row" id="soldGrid"></div>
           </div>
         </div>
@@ -45,12 +49,13 @@
       <!-- Prints -->
       <section class="band" id="prints">
         <div class="wrap split" style="align-items: start">
-          <div>
-            <h2>Signed prints</h2>
+          <div class="reveal">
+            <p class="eyebrow">Signed prints</p>
+            <h2>Fine art <em>prints</em></h2>
             <p class="muted" data-print-note></p>
-            <div class="actions"><a class="btn btn-ghost" href="#enquire" data-enquire="print">Order a print</a></div>
+            <div class="actions"><a class="btn btn-solid" href="#enquire" data-enquire="print">Order a print</a></div>
           </div>
-          <table class="price-table">
+          <table class="price-table reveal">
             <thead><tr><th>Size</th><th>Dimensions</th><th>Price</th></tr></thead>
             <tbody id="printRows"></tbody>
           </table>
@@ -61,24 +66,26 @@
       <section class="band dark" id="commissions">
         <div class="wrap">
           <div class="split" style="align-items: end">
-            <div>
-              <h2>Commissions</h2>
+            <div class="reveal">
+              <p class="eyebrow">Commissions</p>
+              <h2>A painting made <em>for you</em></h2>
               <p class="muted" data-commission-intro></p>
             </div>
-            <div>
+            <div class="reveal">
               <p class="from">Commissions from <b data-commission-from></b></p>
-              <div class="actions"><a class="btn btn-solid" href="#enquire" data-enquire="commission">Begin a commission</a></div>
+              <div class="actions"><a class="btn btn-solid" href="#enquire" data-enquire="commission">Start a commission</a></div>
             </div>
           </div>
-          <ol class="steps" id="steps"></ol>
+          <ol class="steps steps-wrap reveal" id="steps"></ol>
         </div>
       </section>
 
       <!-- Enquiry form -->
-      <section class="band stone" id="enquire">
+      <section class="band white" id="enquire">
         <div class="wrap form-shell">
-          <div>
-            <h2>Enquire</h2>
+          <div class="reveal">
+            <p class="eyebrow">Enquire</p>
+            <h2>Let's talk about <em>your piece</em></h2>
             <p class="muted">Tell Mahima what you're interested in. You'll get a personal reply within 2 working days with photos, shipping and payment options.</p>
           </div>
           <form class="form" id="enquiryForm" data-form="enquiry" novalidate>
@@ -101,9 +108,9 @@
             <div class="field" data-show="commission">
               <label for="e-budget">Budget</label>
               <select id="e-budget" name="budget">
-                <option>₹15,000 to ₹30,000</option>
-                <option>₹30,000 to ₹60,000</option>
-                <option>Above ₹60,000</option>
+                <option>₹15,000 – ₹30,000</option>
+                <option>₹30,000 – ₹60,000</option>
+                <option>₹60,000 +</option>
                 <option>Not sure yet</option>
               </select>
             </div>

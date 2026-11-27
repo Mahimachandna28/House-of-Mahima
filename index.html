@@ -7,91 +7,106 @@
     <meta name="description" content="House of Mahima: original paintings by Mahima Chandna. Walk through the online exhibition, buy originals and prints, or commission a painting." />
     <meta property="og:title" content="House of Mahima" />
     <meta property="og:description" content="Original paintings about colour, memory and quiet moments." />
-    <meta name="theme-color" content="#251d22" />
+    <meta name="theme-color" content="#14110e" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   </head>
   <body data-page="home" class="on-dark">
     <!-- partial:header -->
 
     <main id="main">
-      <!-- Hero: one painting, lit as the page opens -->
-      <section class="hero dark">
-        <div class="hero-inner">
-          <div class="hero-stack" id="heroStack"></div>
-          <p class="hero-caption" id="heroCaption" aria-live="polite"></p>
-          <h1>House of Mahima</h1>
-          <p class="lede">Original paintings by Mahima Chandna</p>
-          <div class="actions">
-            <a class="btn btn-solid" href="gallery.html">Enter the gallery</a>
-            <a class="btn btn-ghost" href="shop.html">View the collection</a>
+      <!-- Hero: a spotlit wall with the featured works -->
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">Works by Mahima</p>
+            <h1>House <em>of</em> Mahima</h1>
+            <p class="lede">Original paintings about colour, memory and the quiet moments most of us walk past.</p>
+            <div class="actions">
+              <a class="btn btn-solid" href="gallery.html">Step into the gallery →</a>
+              <a class="btn btn-ghost" href="shop.html">Shop the collection</a>
+            </div>
+          </div>
+          <div class="hero-art">
+            <div class="hero-stack" id="heroStack"></div>
+            <p class="hero-caption" id="heroCaption" aria-live="polite"></p>
           </div>
         </div>
+        <a class="scroll-cue" href="#statement">Scroll ↓</a>
       </section>
 
       <!-- Statement -->
-      <section class="band">
-        <div class="narrow center">
-          <p class="quote" data-statement></p>
-          <hr class="rule" />
-          <p class="attrib">Mahima Chandna</p>
-          <p class="attrib"><a class="text-link" href="about.html">Read her story</a></p>
+      <section class="band" id="statement">
+        <div class="wrap statement reveal">
+          <p class="eyebrow">The artist</p>
+          <div>
+            <p class="quote" data-statement></p>
+            <p><a class="text-link" href="about.html">Read Mahima's story →</a></p>
+          </div>
         </div>
       </section>
 
       <!-- Selected works -->
-      <section class="band stone" id="works">
+      <section class="band white" id="works">
         <div class="wrap">
-          <div class="section-head">
-            <h2>Selected works</h2>
-            <a class="text-link" href="shop.html">Available originals and prints</a>
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow">Selected works</p>
+              <h2>From the <em>collection</em></h2>
+            </div>
+            <a class="text-link" href="shop.html">See what's available →</a>
           </div>
-          <div class="hang" id="featuredWorks"></div>
+          <div class="works" id="featuredWorks"></div>
         </div>
       </section>
 
       <!-- Virtual exhibition -->
       <section class="band dark">
-        <div class="wrap invite">
-          <a class="invite-shot" href="gallery.html" aria-label="Enter the virtual gallery">
+        <div class="wrap exhibit">
+          <a class="exhibit-shot reveal" href="gallery.html">
             <img src="images/gallery-preview.jpg" alt="Inside the House of Mahima virtual gallery: a curved, sunlit hall with framed paintings on both walls" loading="lazy" width="1440" height="740" />
+            <span>Enter the 3D gallery →</span>
           </a>
-          <div>
-            <h2>The gallery, open at any hour</h2>
-            <p class="muted">Step through the doors of a curved, sunlit hall and walk among the paintings as you would on an opening night.</p>
-            <ol class="how">
-              <li>Drag to look around; walk with the arrow keys or by clicking the floor.</li>
-              <li>Click a painting to walk up to it.</li>
-              <li>Zoom in until you can see the brushwork.</li>
-            </ol>
-            <div class="actions"><a class="btn btn-solid" href="gallery.html">Enter the gallery</a></div>
+          <div class="reveal">
+            <p class="eyebrow">The virtual exhibition</p>
+            <h2>Walk through the <em>gallery</em></h2>
+            <p class="muted">A gallery you can explore from anywhere: step through the doors and wander a curved, sunlit hall, the way you would on an opening night.</p>
+            <ul class="how">
+              <li><b>1</b><span>Drag to look around, and walk with your keys or by clicking the floor.</span></li>
+              <li><b>2</b><span>Click any painting to walk right up to it.</span></li>
+              <li><b>3</b><span>Zoom in close enough to see every brushstroke.</span></li>
+            </ul>
+            <div class="actions"><a class="btn btn-solid" href="gallery.html">Step into the gallery →</a></div>
           </div>
         </div>
       </section>
 
-      <!-- Commissions -->
+      <!-- Commissions teaser -->
       <section class="band">
         <div class="wrap split">
-          <div>
-            <h2>Commission a painting</h2>
-            <p class="muted" data-commission-intro></p>
+          <div class="reveal">
+            <p class="eyebrow">Commissions</p>
+            <h2>A painting made <em>for you</em></h2>
+            <p data-commission-intro></p>
             <ul class="ticks">
-              <li>A concept sketch and fixed price before work begins</li>
-              <li>Progress photographs as the painting develops</li>
-              <li>Signed, varnished and delivered with a certificate</li>
+              <li>Concept sketch and a fixed price before anything begins</li>
+              <li>Progress photos while it's being painted</li>
+              <li>Signed, varnished, and delivered with a certificate</li>
             </ul>
-            <p class="from">Commissions from <b data-commission-from></b></p>
-            <div class="actions"><a class="btn btn-ghost" href="shop.html#commissions">How commissions work</a></div>
+            <p class="from">From <b data-commission-from></b></p>
+            <div class="actions">
+              <a class="btn btn-solid" href="shop.html#commissions">How commissions work</a>
+            </div>
           </div>
-          <button class="frame" id="commissionArt" aria-label="View artwork"></button>
+          <button class="frame reveal" id="commissionArt" aria-label="View artwork"></button>
         </div>
       </section>
 
-      <!-- Contact -->
-      <section class="band-tight stone">
-        <div class="narrow center">
-          <h2>Enquiries</h2>
-          <p class="muted">For originals, prints, commissions and collaborations, Mahima replies personally.</p>
-          <div class="actions"><a class="btn btn-solid" href="contact.html">Contact Mahima</a></div>
+      <!-- Contact CTA -->
+      <section class="band-tight white">
+        <div class="wrap cta reveal">
+          <h2>Have a question or an idea?</h2>
+          <p class="muted">For originals, prints, commissions or collaborations, Mahima replies personally.</p>
+          <div class="actions"><a class="btn btn-solid" href="contact.html">Get in touch</a></div>
         </div>
       </section>
     </main>
