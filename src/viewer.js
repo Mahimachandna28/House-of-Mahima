@@ -48,14 +48,28 @@ export class Viewer {
       },
       { passive: false }
     );
-    s.addEventListener('dblclick', (e) => {
+    const toggleZoom = (x, y) => {
       if (this.scale > 1.05) this.reset(true);
-      else this.zoomAt(2.6, e.clientX, e.clientY, true);
+      else this.zoomAt(2.6, x, y, true);
+    };
+    let lastTouchToggle = 0;
+    s.addEventListener('dblclick', (e) => {
+      if (Date.now() - lastTouchToggle < 600) return; // already handled as a double-tap
+      toggleZoom(e.clientX, e.clientY);
     });
+
+    // gesture = one finger/pen press, used for double-tap and swipe on touch screens
+    let gesture = null;
+    let lastTap = null;
     s.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return; // let the zoom buttons work normally
       s.setPointerCapture(e.pointerId);
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       this.img.classList.remove('smooth');
+      gesture =
+        this.pointers.size === 1 && e.pointerType !== 'mouse'
+          ? { x: e.clientX, y: e.clientY, t: performance.now(), scale: this.scale }
+          : null; // a second finger turns it into a pinch
     });
     s.addEventListener('pointermove', (e) => {
       const prev = this.pointers.get(e.pointerId);
@@ -74,7 +88,31 @@ export class Viewer {
       prev.x = e.clientX;
       prev.y = e.clientY;
     });
-    const up = (e) => this.pointers.delete(e.pointerId);
+    const up = (e) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      this.pointers.delete(e.pointerId);
+      const g = gesture;
+      gesture = null;
+      if (!g || e.type === 'pointercancel') return;
+      const dx = e.clientX - g.x;
+      const dy = e.clientY - g.y;
+      const dt = performance.now() - g.t;
+      // swipe sideways (only when not zoomed in) = next / previous artwork
+      if (g.scale <= 1.01 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 700) {
+        lastTap = null;
+        this.onStep(dx < 0 ? 1 : -1);
+        return;
+      }
+      // double-tap = zoom in there / zoom back out
+      if (Math.hypot(dx, dy) < 12 && dt < 300) {
+        const now = performance.now();
+        if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+          lastTap = null;
+          lastTouchToggle = Date.now();
+          toggleZoom(e.clientX, e.clientY);
+        } else lastTap = { x: e.clientX, y: e.clientY, t: now };
+      }
+    };
     s.addEventListener('pointerup', up);
     s.addEventListener('pointercancel', up);
   }

@@ -17,7 +17,8 @@ const dur = (s) => (reduced ? 0.01 : s);
 // ── Renderer / camera ───────────────────────────────────────
 const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// phones and tablets render at a slightly lower resolution: sharp enough, much smoother and kinder to the battery
+renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 
@@ -84,9 +85,9 @@ enterBtn.addEventListener('click', async () => {
   $('#topbar').classList.add('show');
   $('#hud').classList.add('show');
   $('#hint').textContent = isTouch
-    ? 'Drag to look · tap the floor to walk · tap a painting'
+    ? 'Drag to look · tap the floor or pinch to walk · tap a painting'
     : 'Drag to look · W A S D or ↑ ↓ to walk · click the floor to walk there · click a painting';
-  setTimeout(() => $('#hint').classList.add('faded'), 12000);
+  setTimeout(() => $('#hint').classList.add('faded'), isTouch ? 9000 : 12000);
 });
 
 // ── Viewing a painting ──────────────────────────────────────

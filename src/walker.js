@@ -34,11 +34,39 @@ export class Walker {
     this.drag = null;
     this.moved = 0; // pointer travel of the current press, to tell clicks from drags
 
+    // One finger / mouse drag = look around. Two fingers = pinch to walk
+    // (spread apart to step forward, pinch together to step back).
+    this.touches = new Map();
+    this.pinch = null;
+    const pinchDist = () => {
+      const [a, b] = [...this.touches.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+
     dom.addEventListener('pointerdown', (e) => {
+      this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.touches.size === 2) {
+        this.pinch = pinchDist();
+        this.drag = null;
+        this.moved = 999; // a pinch is never a tap
+        return;
+      }
+      if (this.touches.size > 2) return;
       this.drag = { x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType === 'touch' };
       this.moved = 0;
     });
     window.addEventListener('pointermove', (e) => {
+      const t = this.touches.get(e.pointerId);
+      if (t) {
+        t.x = e.clientX;
+        t.y = e.clientY;
+      }
+      if (this.pinch !== null && this.touches.size === 2) {
+        const d = pinchDist();
+        if (this.enabled && !this.flight) this.vel.addScaledVector(this.forward(), (d - this.pinch) * 0.09);
+        this.pinch = d;
+        return;
+      }
       if (!this.drag || e.pointerId !== this.drag.id) return;
       const dx = e.clientX - this.drag.x;
       const dy = e.clientY - this.drag.y;
@@ -50,8 +78,17 @@ export class Walker {
       this.yaw += dx * k;
       this.pitch = THREE.MathUtils.clamp(this.pitch + dy * k, -0.7, 0.6);
     });
-    window.addEventListener('pointerup', () => (this.drag = null));
-    window.addEventListener('pointercancel', () => (this.drag = null));
+    const up = (e) => {
+      this.touches.delete(e.pointerId);
+      if (this.touches.size < 2) this.pinch = null;
+      // after a pinch, carry on looking with the remaining finger without a jump
+      if (this.touches.size === 1 && !this.drag) {
+        const [[id, p]] = [...this.touches.entries()];
+        this.drag = { x: p.x, y: p.y, id, touch: true };
+      } else if (!this.touches.size || e.pointerId === this.drag?.id) this.drag = null;
+    };
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
 
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return;
