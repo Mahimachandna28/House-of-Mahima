@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import * as T from './textures.js';
+import { buildEntrance } from './entrance.js';
 
 // Gallery dimensions (metres)
 export const HALL = {
@@ -19,7 +22,7 @@ export const HALL = {
  *     P(θ) = C + R · (−cos θ, 0, −sin θ),   C = (R, 0, 0)
  * so the doorway (θ = 0) sits at the origin and the hall starts heading −z.
  */
-export function buildGallery(scene, artworks, textures, artist) {
+export function buildGallery(scene, artworks, textures, artist, { reflections = true } = {}) {
   const W = HALL.width;
   const H = HALL.height;
   const R = HALL.radius;
@@ -32,40 +35,58 @@ export function buildGallery(scene, artworks, textures, artist) {
 
   const at = (theta, r = R, y = 0) => new THREE.Vector3(C.x - r * Math.cos(theta), y, C.z - r * Math.sin(theta));
 
-  const world = { paintings: [], clickables: [], floor: null, length: L, center: C };
+  // every light the time-of-day system adjusts
+  const lights = { ceiling: [], spots: [] };
+  const world = { paintings: [], clickables: [], floor: null, length: L, center: C, lights };
 
-  scene.background = new THREE.Color('#14110e');
-
-  // ── Lights ────────────────────────────────────────────────
-  scene.add(new THREE.HemisphereLight('#fff6ea', '#8a7660', 2.4));
-  scene.add(new THREE.AmbientLight('#fff8ee', 0.5));
+  // ── Base lights ───────────────────────────────────────────
+  lights.hemi = new THREE.HemisphereLight('#fff6ea', '#8a7660', 1.8);
+  lights.ambient = new THREE.AmbientLight('#fff8ee', 0.35);
+  scene.add(lights.hemi, lights.ambient);
   for (let s = 4; s < L - 2; s += 9) {
     const p = new THREE.PointLight('#fff1dc', 22, 16, 2);
-    p.position.copy(at(s / R, R, H - 0.4));
+    p.position.copy(at(s / R, R, H - 0.6));
     scene.add(p);
+    lights.ceiling.push(p);
   }
 
   // ── Materials ─────────────────────────────────────────────
   const wallMat = new THREE.MeshStandardMaterial({ map: T.plaster([1, 4]), roughness: 0.95 });
   const floorTile = (2 * rOut) / 5;
-  const floorMat = new THREE.MeshStandardMaterial({ map: T.woodFloor([floorTile, floorTile]), roughness: 0.55 });
+  // polished wood with a clear lacquer coat: picks up soft highlights from the room
+  const floorMat = new THREE.MeshPhysicalMaterial({
+    map: T.woodFloor([floorTile, floorTile]),
+    roughness: 0.34,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.12,
+    transparent: reflections,
+    opacity: reflections ? 0.84 : 1,
+  });
   const ceilMat = new THREE.MeshStandardMaterial({ color: '#f6f2ea', roughness: 1, side: THREE.DoubleSide });
   const trimMat = new THREE.MeshStandardMaterial({ color: '#d9d2c4', roughness: 0.8 });
+  const mouldMat = new THREE.MeshStandardMaterial({ color: '#efe8dc', roughness: 0.75 });
   const frameMat = new THREE.MeshStandardMaterial({ color: '#1c1916', roughness: 0.45, metalness: 0.1 });
   const matboardMat = new THREE.MeshStandardMaterial({ color: '#faf8f3', roughness: 0.9 });
-  const woodMat = new THREE.MeshStandardMaterial({ color: '#8a5a36', roughness: 0.6 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: '#231f1b', roughness: 0.5 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#b8904f', metalness: 0.85, roughness: 0.3 });
+  const velvet = new THREE.MeshStandardMaterial({ map: T.velvet(), roughness: 0.85 });
+  const woodMat = new THREE.MeshStandardMaterial({ map: T.teak([1, 1]), roughness: 0.5 });
 
-  const box = (w, h, d, mat, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    scene.add(m);
-    return m;
-  };
-
-  // ── Floor, ceiling, skylight (ring sectors) ──────────────
+  // ── Floor (with a soft mirror underneath on capable devices) ──
   // RingGeometry angle φ maps to our θ as φ = π − θ (floor) and φ = π + θ (ceiling)
-  const floor = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 128, 1, Math.PI - tMax, tMax), floorMat);
+  const floorGeo = new THREE.RingGeometry(rIn, rOut, 128, 1, Math.PI - tMax, tMax);
+  if (reflections) {
+    const mirror = new Reflector(floorGeo, {
+      textureWidth: Math.min(1024, innerWidth),
+      textureHeight: Math.min(1024, innerHeight),
+      color: 0x8a8a8a,
+      clipBias: 0.003,
+    });
+    mirror.rotation.x = -Math.PI / 2;
+    mirror.position.set(C.x, -0.004, C.z);
+    scene.add(mirror);
+    world.mirror = mirror;
+  }
+  const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.copy(C);
   scene.add(floor);
@@ -76,22 +97,21 @@ export function buildGallery(scene, artworks, textures, artist) {
   ceil.position.set(C.x, H, C.z);
   scene.add(ceil);
 
-  const sky = new THREE.Mesh(
-    new THREE.RingGeometry(R - 1.1, R + 1.1, 128, 1, Math.PI + 1.5 / R, tMax - 3 / R),
-    new THREE.MeshBasicMaterial({ color: '#fffaf0', side: THREE.DoubleSide })
-  );
+  // skylight glass (its colour follows the time of day)
+  lights.skyMat = new THREE.MeshBasicMaterial({ color: '#fffaf0', side: THREE.DoubleSide });
+  const sky = new THREE.Mesh(new THREE.RingGeometry(R - 1.1, R + 1.1, 128, 1, Math.PI + 1.5 / R, tMax - 3 / R), lights.skyMat);
   sky.rotation.x = Math.PI / 2;
   sky.position.set(C.x, H - 0.01, C.z);
   scene.add(sky);
 
-  // ── Curved walls: short straight segments merged into one mesh each ──
-  function curvedWall(r, thickness, height, y0, mat) {
+  // ── Curved strips: short straight segments merged into one mesh ──
+  function curvedWall(r, thickness, height, y0, mat, t0 = 0, t1 = tMax, overlap = 0.04) {
     const parts = [];
-    const n = Math.ceil((tMax * r) / 0.8);
-    const dT = tMax / n;
+    const n = Math.max(1, Math.ceil(((t1 - t0) * r) / 0.8));
+    const dT = (t1 - t0) / n;
     for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) * dT;
-      const g = new THREE.BoxGeometry(r * dT + 0.04, height, thickness);
+      const t = t0 + (i + 0.5) * dT;
+      const g = new THREE.BoxGeometry(r * dT + overlap, height, thickness);
       const m = new THREE.Object3D();
       m.position.copy(at(t, r, y0 + height / 2));
       m.lookAt(new THREE.Vector3(C.x, y0 + height / 2, C.z)); // local +z faces the arc centre
@@ -107,75 +127,98 @@ export function buildGallery(scene, artworks, textures, artist) {
   curvedWall(rOut - 0.02, 0.04, 0.14, 0, trimMat);
   curvedWall(rIn + 0.02, 0.04, 0.14, 0, trimMat);
 
-  // end wall, square to the hall
-  const facing = (obj, theta, back = -0.1) => obj.lookAt(at(theta + back / R, R, obj.position.y));
-  const endWall = box(W + 0.6, H, 0.3, wallMat, 0, 0, 0);
-  endWall.position.copy(at(tMax + 0.15 / R, R, H / 2));
-  facing(endWall, tMax);
+  // soft shading where the walls meet the floor
+  const shadeMat = new THREE.MeshBasicMaterial({ map: T.baseShade(), transparent: true, depthWrite: false });
+  curvedWall(rOut - 0.045, 0.002, 0.45, 0, shadeMat, 0, tMax, 0); // no overlap: overlapping see-through strips show seams
+  curvedWall(rIn + 0.045, 0.002, 0.45, 0, shadeMat, 0, tMax, 0);
 
-  // ── Entrance facade with doorway (at θ = 0, the plane z = 0) ──
-  const doorW = 3.2;
-  const doorH = 3.5;
-  const side = (W - doorW) / 2;
-  const facadeMat = new THREE.MeshStandardMaterial({ color: '#e8e2d6', roughness: 0.9 });
-  box(side + 0.3, H, 0.4, facadeMat, -(doorW / 2 + side / 2) - 0.15, H / 2, 0.2);
-  box(side + 0.3, H, 0.4, facadeMat, doorW / 2 + side / 2 + 0.15, H / 2, 0.2);
-  box(doorW, H - doorH, 0.4, facadeMat, 0, doorH + (H - doorH) / 2, 0.2);
-  box(0.12, doorH, 0.5, darkMat, -doorW / 2 - 0.06, doorH / 2, 0.2);
-  box(0.12, doorH, 0.5, darkMat, doorW / 2 + 0.06, doorH / 2, 0.2);
-  box(doorW + 0.24, 0.12, 0.5, darkMat, 0, doorH + 0.06, 0.2);
-
-  const sign = new THREE.Mesh(
-    new THREE.PlaneGeometry(7, 1.2),
-    new THREE.MeshBasicMaterial({
-      transparent: true,
-      map: T.lettering({
-        w: 2048,
-        h: 352,
-        lines: [
-          { text: artist.studio.toUpperCase(), font: `500 150px ${T.FONTS.SERIF}`, color: '#2a241f', y: 0.42, spacing: '28px' },
-          { text: artist.tagline.toUpperCase(), font: `400 44px ${T.FONTS.SANS}`, color: '#7a6e61', y: 0.86, spacing: '14px' },
-        ],
-      }),
-    })
-  );
-  sign.position.set(0, doorH + 0.78, 0.41);
-  scene.add(sign);
-
-  const court = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshStandardMaterial({ map: T.stone([10, 4]), roughness: 0.9 }));
-  court.rotation.x = -Math.PI / 2;
-  court.position.set(0, -0.001, 8);
-  scene.add(court);
-
-  const facadeLight = new THREE.SpotLight('#ffe7c4', 90, 20, 0.7, 0.7, 1.6);
-  facadeLight.position.set(0, 0.4, 7);
-  facadeLight.target.position.set(0, 3.6, 0.4);
-  scene.add(facadeLight, facadeLight.target);
-
-  for (const x of [-4, 4]) {
-    box(0.08, 2.6, 0.08, darkMat, x, 1.3, 4);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffe2b0' }));
-    bulb.position.set(x, 2.7, 4);
-    scene.add(bulb);
-    const pl = new THREE.PointLight('#ffd9a0', 6, 8, 2);
-    pl.position.copy(bulb.position);
-    scene.add(pl);
+  // ── Ceiling mouldings: two-tier cornice + coffered skylight well ──
+  for (const [r, sign] of [[rOut, -1], [rIn, 1]]) {
+    curvedWall(r + sign * 0.08, 0.16, 0.34, H - 0.34, mouldMat);
+    curvedWall(r + sign * 0.17, 0.12, 0.12, H - 0.48, mouldMat);
+    curvedWall(r + sign * 0.04, 0.08, 0.06, H - 0.62, mouldMat);
+  }
+  const t0 = 1.5 / R;
+  const t1 = tMax - 1.5 / R;
+  curvedWall(R + 1.16, 0.14, 0.32, H - 0.32, mouldMat, t0, t1);
+  curvedWall(R - 1.16, 0.14, 0.32, H - 0.32, mouldMat, t0, t1);
+  {
+    const beams = [];
+    for (let s = 1.5; s <= L - 1.5 + 1e-6; s += 2.4) {
+      const g = new THREE.BoxGeometry(0.14, 0.26, 2.46);
+      const m = new THREE.Object3D();
+      m.position.copy(at(s / R, R, H - 0.13));
+      m.lookAt(new THREE.Vector3(C.x, H - 0.13, C.z));
+      m.updateMatrix();
+      beams.push(g.applyMatrix4(m.matrix));
+    }
+    scene.add(new THREE.Mesh(mergeGeometries(beams), mouldMat));
   }
 
-  // ── Benches along the centre line ────────────────────────
+  // end wall, square to the hall
+  const facing = (obj, theta, back = -0.1) => obj.lookAt(at(theta + back / R, R, obj.position.y));
+  const endWall = new THREE.Mesh(new THREE.BoxGeometry(W + 0.6, H, 0.3), wallMat);
+  endWall.position.copy(at(tMax + 0.15 / R, R, H / 2));
+  facing(endWall, tMax);
+  scene.add(endWall);
+
+  // Hang something on a curved wall at (theta, radius), facing into the hall.
+  function hangOnWall(obj, theta, wallR, y, inset) {
+    const outer = wallR > R;
+    const r = outer ? wallR - inset : wallR + inset;
+    obj.position.copy(at(theta, r, y));
+    const towardC = new THREE.Vector3(C.x - obj.position.x, 0, C.z - obj.position.z).normalize();
+    const normal = outer ? towardC : towardC.negate();
+    obj.lookAt(obj.position.clone().add(normal));
+    return normal;
+  }
+
+  // ── Pilasters between the paintings ───────────────────────
+  {
+    const parts = [];
+    const piece = (geo, theta, wallR, y, inset) => {
+      const o = new THREE.Object3D();
+      hangOnWall(o, theta, wallR, y, inset);
+      o.updateMatrix();
+      parts.push(geo.applyMatrix4(o.matrix));
+    };
+    const shaftH = H - 0.62 - 0.36;
+    for (let s = HALL.firstS - HALL.step; s <= lastS + HALL.step + 1e-6; s += HALL.step) {
+      const i = Math.round((s - HALL.firstS) / HALL.step);
+      // a pilaster goes on the wall opposite each painting, never behind one
+      const wallR = i % 2 === 0 ? rIn : rOut;
+      if (s < 2 || s > L - 1.5) continue;
+      const t = s / R;
+      piece(new THREE.BoxGeometry(0.62, 0.36, 0.12), t, wallR, 0.18, 0.06);
+      piece(new THREE.BoxGeometry(0.48, shaftH, 0.07), t, wallR, 0.36 + shaftH / 2, 0.035);
+      piece(new THREE.BoxGeometry(0.6, 0.2, 0.12), t, wallR, H - 0.72, 0.06);
+    }
+    scene.add(new THREE.Mesh(mergeGeometries(parts), mouldMat));
+  }
+
+  // ── The grand entrance ────────────────────────────────────
+  world.entrance = buildEntrance(scene, { artist, hallWidth: W });
+  lights.lanterns = world.entrance.lanterns;
+  lights.facade = world.entrance.facadeLight;
+  lights.windows = world.entrance.windows;
+  lights.scene = scene;
+
+  // ── Upholstered benches along the centre line ─────────────
+  const cushionGeo = new RoundedBoxGeometry(0.66, 0.14, 2.1, 3, 0.05);
   for (let s = HALL.firstS + HALL.step * 1.5; s < lastS - 1; s += HALL.step * 4) {
     const t = s / R;
     const g = new THREE.Group();
     g.position.copy(at(t));
     g.lookAt(at(t + 0.1 / R)); // local z along the hall
-    const part = (w, h, d, mat, x, y, z) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const part = (geo, mat, x, y, z) => {
+      const m = new THREE.Mesh(geo, mat);
       m.position.set(x, y, z);
       g.add(m);
     };
-    part(0.7, 0.08, 2.2, woodMat, 0, 0.46, 0);
-    part(0.6, 0.42, 0.08, darkMat, 0, 0.21, -0.9);
-    part(0.6, 0.42, 0.08, darkMat, 0, 0.21, 0.9);
+    part(cushionGeo, velvet, 0, 0.5, 0);
+    part(new THREE.BoxGeometry(0.62, 0.06, 2.0), woodMat, 0, 0.41, 0);
+    for (const x of [-0.25, 0.25])
+      for (const z of [-0.9, 0.9]) part(new THREE.CylinderGeometry(0.022, 0.016, 0.38, 10), brass, x, 0.19, z);
     scene.add(g);
   }
 
@@ -196,18 +239,13 @@ export function buildGallery(scene, artworks, textures, artist) {
   );
   endSign.position.copy(at(tMax - 0.01 / R, R, 2.2));
   facing(endSign, tMax, -1);
+  scene.add(endSign);
 
   // ── Paintings ─────────────────────────────────────────────
-  // Hang something on a curved wall at (theta, radius), facing into the hall.
-  function hangOnWall(obj, theta, wallR, y, inset) {
-    const outer = wallR > R;
-    const r = outer ? wallR - inset : wallR + inset;
-    obj.position.copy(at(theta, r, y));
-    const towardC = new THREE.Vector3(C.x - obj.position.x, 0, C.z - obj.position.z).normalize();
-    const normal = outer ? towardC : towardC.negate();
-    obj.lookAt(obj.position.clone().add(normal));
-    return normal;
-  }
+  const shadowMat = new THREE.MeshBasicMaterial({ map: T.softShadow(), transparent: true, opacity: 0.5, depthWrite: false });
+  const postGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.86, 12);
+  const postBase = new THREE.CylinderGeometry(0.15, 0.17, 0.04, 24);
+  const postTop = new THREE.SphereGeometry(0.05, 16, 12);
 
   artworks.forEach((art, i) => {
     const tex = textures[i];
@@ -218,6 +256,7 @@ export function buildGallery(scene, artworks, textures, artist) {
     const mat = 0.12;
     const frame = 0.07;
     const fw = w + 2 * (mat + frame);
+    const fh = h + 2 * (mat + frame);
 
     const left = i % 2 === 0; // left = outer wall
     const wallR = left ? rOut : rIn;
@@ -229,7 +268,12 @@ export function buildGallery(scene, artworks, textures, artist) {
     const normal = hangOnWall(group, theta, wallR, HALL.artY, left ? 0.04 : 0.01);
     scene.add(group);
 
-    const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(fw, h + 2 * (mat + frame), 0.06), frameMat);
+    // soft shadow the frame casts on the wall (light comes from above)
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.28, fh * 1.22), shadowMat);
+    shadow.position.set(0.02, -0.09, 0.002);
+    shadow.renderOrder = -1;
+
+    const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.06), frameMat);
     frameMesh.position.z = 0.03;
     const board = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mat, h + 2 * mat), matboardMat);
     board.position.z = 0.061;
@@ -238,7 +282,7 @@ export function buildGallery(scene, artworks, textures, artist) {
       new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#f4f4f4' })
     );
     canvasMesh.position.z = 0.063;
-    group.add(frameMesh, board, canvasMesh);
+    group.add(shadow, frameMesh, board, canvasMesh);
 
     // wall label, placed on the wall itself to the visitor's right of the painting
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.236), new THREE.MeshStandardMaterial({ map: T.plaque(art, i), roughness: 0.8 }));
@@ -249,14 +293,37 @@ export function buildGallery(scene, artworks, textures, artist) {
     hangOnWall(label, labelTheta, wallR, HALL.artY - 0.35, 0.012);
     scene.add(label);
 
+    // velvet rope in front of works on loan from private collections
+    if (!art.available) {
+      const tops = [];
+      for (const sx of [-1, 1]) {
+        const base = group.localToWorld(new THREE.Vector3(sx * (fw / 2 + 0.15), 0, 0.95));
+        base.y = 0;
+        const add = (geo, m, y) => {
+          const mesh = new THREE.Mesh(geo, m);
+          mesh.position.set(base.x, y, base.z);
+          scene.add(mesh);
+        };
+        add(postBase, brass, 0.02);
+        add(postGeo, brass, 0.47);
+        add(postTop, brass, 0.92);
+        tops.push(new THREE.Vector3(base.x, 0.86, base.z));
+      }
+      const mid = tops[0].clone().lerp(tops[1], 0.5);
+      mid.y -= 0.2;
+      const curve = new THREE.CatmullRomCurve3([tops[0], tops[0].clone().lerp(mid, 0.55).setY(0.74), mid, tops[1].clone().lerp(mid, 0.55).setY(0.74), tops[1]]);
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.024, 8), velvet));
+    }
+
     // ceiling spotlight
     const spot = new THREE.SpotLight('#fff0d8', 55, 9, 0.42, 0.55, 1.4);
     spot.position.copy(group.localToWorld(new THREE.Vector3(0, H - HALL.artY - 0.3, 2.4)));
     spot.target.position.copy(group.localToWorld(new THREE.Vector3(0, -0.1, 0)));
     scene.add(spot, spot.target);
+    lights.spots.push(spot);
 
     const center = group.localToWorld(new THREE.Vector3(0, 0, 0.06));
-    const p = { index: i, art, group, w: fw, h: h + 2 * (mat + frame), center, normal };
+    const p = { index: i, art, group, w: fw, h: fh, center, normal };
     for (const m of [frameMesh, board, canvasMesh, label]) {
       m.userData.painting = p;
       world.clickables.push(m);
@@ -281,4 +348,3 @@ export function buildGallery(scene, artworks, textures, artist) {
   world.at = at;
   return world;
 }
-

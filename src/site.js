@@ -7,6 +7,7 @@ import './styles/site.css';
 import { artworks, artist, about, prints, commissions, faqs } from './artworks.js';
 import { Viewer } from './viewer.js';
 import { setupForm } from './forms.js';
+import { crestSVG } from './crest.js';
 
 document.documentElement.classList.remove('no-js');
 const $ = (s, el = document) => el.querySelector(s);
@@ -25,6 +26,9 @@ $('#menuBtn').addEventListener('click', () => {
   $('#menuBtn').setAttribute('aria-expanded', open);
 });
 $$('.site-nav a').forEach((a) => a.addEventListener('click', () => document.body.classList.remove('menu-open')));
+
+// ── Crest ───────────────────────────────────────────────────
+$$('[data-crest]').forEach((el) => (el.innerHTML = crestSVG({ ink: '#f2eee5', gold: '#c4a26b' })));
 
 // ── Artist details everywhere ───────────────────────────────
 $$('[data-email]').forEach((a) => ((a.href = `mailto:${artist.email}`), (a.textContent = artist.email)));

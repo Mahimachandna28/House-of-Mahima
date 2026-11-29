@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './fonts.js';
 import './styles/base.css';
 import './styles/viewer.css';
@@ -8,6 +9,8 @@ import { artworks, artist } from './artworks.js';
 import { buildGallery, HALL } from './scene.js';
 import { Walker } from './walker.js';
 import { Viewer } from './viewer.js';
+import { crestSVG } from './crest.js';
+import { Lighting, MOODS, ORDER, moodForHour } from './lighting.js';
 
 const $ = (s) => document.querySelector(s);
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -23,13 +26,19 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 200);
-const START = new THREE.Vector3(0, HALL.eye, 10);
+// a soft studio environment so polished floors, brass and lacquer pick up real highlights
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 300);
+// visitors start in the courtyard, a couple of steps below the doorway
+const START = new THREE.Vector3(0, HALL.eye - 0.3, 11.5);
 camera.position.copy(START);
 
 const walker = new Walker(camera, canvas);
 walker.pos.copy(START);
-Object.assign(walker, Walker.anglesTo(START, new THREE.Vector3(0, 3.3, 0)));
+Object.assign(walker, Walker.anglesTo(START, new THREE.Vector3(0, 4.4, 0)));
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -43,6 +52,7 @@ resize();
 
 // ── Load fonts + artwork, then build the world ─────────────
 let world;
+document.querySelectorAll('[data-crest]').forEach((el) => (el.innerHTML = crestSVG({ ink: '#f2eee5', gold: '#c4a26b' })));
 const enterBtn = $('#enter');
 const enterLabel = enterBtn.querySelector('.enter-label');
 
@@ -68,8 +78,11 @@ async function load() {
     )
   );
 
-  world = buildGallery(scene, artworks, textures, artist);
+  // the soft floor mirror is for laptops/desktops; phones get the polished look without it
+  world = buildGallery(scene, artworks, textures, artist, { reflections: !isTouch });
   walker.constrain = world.constrain;
+  lighting = new Lighting(scene, renderer, world.lights);
+  setMood(moodChoice, 0);
   renderer.compile(scene, camera);
 
   enterBtn.disabled = false;
@@ -77,10 +90,68 @@ async function load() {
   buildCollectionGrid();
 }
 
-// ── Entering ────────────────────────────────────────────────
+// ── Time of day ─────────────────────────────────────────────
+let lighting;
+let moodChoice = 'auto';
+try {
+  moodChoice = localStorage.getItem('hom-light') || 'auto';
+} catch {}
+const MOOD_ICONS = {
+  auto: '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><path d="M12 8a4 4 0 1 0 0 8z" fill="currentColor"/><circle cx="12" cy="12" r="4"/>',
+  morning: '<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7v3M5.6 11.6l1.6 1.2M18.4 11.6l-1.6 1.2"/>',
+  day: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+  sunset: '<path d="M4 17h16M7 17a5 5 0 0 1 10 0M12 6v4M9.5 8.5 12 6l2.5 2.5M3 20h18"/>',
+  night: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MOOD_ICONS[k]}</svg>`;
+function setMood(choice, seconds = 2.2) {
+  moodChoice = choice;
+  try {
+    localStorage.setItem('hom-light', choice);
+  } catch {}
+  const mood = choice === 'auto' ? moodForHour(new Date().getHours() + new Date().getMinutes() / 60) : choice;
+  lighting?.set(mood, dur(seconds));
+  const btn = $('#moodBtn');
+  btn.innerHTML = icon(choice === 'auto' ? mood : choice);
+  btn.setAttribute('aria-label', `Light: ${choice === 'auto' ? `automatic (${MOODS[mood].label.toLowerCase()} now)` : MOODS[mood].label}`);
+  btn.title = btn.getAttribute('aria-label');
+  document.querySelectorAll('#moodMenu [data-mood]').forEach((b) => b.setAttribute('aria-checked', b.dataset.mood === choice));
+}
+{
+  const menu = $('#moodMenu');
+  const now = moodForHour(new Date().getHours() + new Date().getMinutes() / 60);
+  menu.innerHTML = [['auto', `Match my time (${MOODS[now].label.toLowerCase()})`], ...ORDER.map((k) => [k, MOODS[k].label])]
+    .map(([k, label]) => `<button role="menuitemradio" data-mood="${k}">${icon(k)}<span>${label}</span></button>`)
+    .join('');
+  const toggle = (open) => {
+    menu.hidden = !open;
+    $('#moodBtn').setAttribute('aria-expanded', open);
+  };
+  $('#moodBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggle(menu.hidden);
+  });
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mood]');
+    if (!b) return;
+    setMood(b.dataset.mood);
+    toggle(false);
+  });
+  addEventListener('pointerdown', (e) => !e.target.closest('.mood') && toggle(false));
+  addEventListener('keydown', (e) => e.key === 'Escape' && toggle(false));
+  // in "auto", follow the clock if the visitor stays a long time
+  setInterval(() => moodChoice === 'auto' && setMood('auto', 6), 5 * 60 * 1000);
+  setMood(moodChoice, 0);
+}
+
+// ── Entering: the doors swing open, then you walk in ────────
+let doorAnim = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 enterBtn.addEventListener('click', async () => {
   $('#intro').classList.add('gone');
-  await walker.flyTo(new THREE.Vector3(0, HALL.eye, -2.6), 0, -0.02, dur(3.4));
+  doorAnim = { t: 0, dur: dur(2.4) };
+  await sleep(reduced ? 0 : 900);
+  await walker.flyTo(new THREE.Vector3(0, HALL.eye, -2.6), 0, -0.02, dur(4.2));
   walker.enabled = true;
   $('#topbar').classList.add('show');
   $('#hud').classList.add('show');
@@ -286,6 +357,12 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   walker.update(dt);
+  lighting?.update(dt);
+  if (doorAnim && world) {
+    doorAnim.t = Math.min(1, doorAnim.t + dt / doorAnim.dur);
+    world.entrance.setDoors(doorAnim.t);
+    if (doorAnim.t >= 1) doorAnim = null;
+  }
   if (world) {
     processHover();
     if (walker.enabled && !busy && !walker.flight) {
@@ -302,4 +379,4 @@ renderer.setAnimationLoop(() => {
 load();
 
 // handy for testing in the console
-window.__gallery = { goTo, walker, viewer };
+window.__gallery = { goTo, walker, viewer, setMood, get world() { return world; } };

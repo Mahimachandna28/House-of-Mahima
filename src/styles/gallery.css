@@ -97,3 +97,13 @@ html, body { height: 100%; overflow: hidden; background: var(--night); overscrol
   .topbar nav button, .topbar nav a { padding: 7px 9px; font-size: 12px; }
   .topbar nav [data-home], .topbar nav a[href="about.html"] { display: none; }
 }
+
+/* ── Time-of-day light switcher ───────────────────── */
+.mood { position: relative; border-right: 1px solid #e2dacb; padding-right: 4px; margin-right: 2px; }
+.round svg { width: 20px; height: 20px; }
+.mood-menu { position: absolute; bottom: calc(100% + 12px); left: -5px; min-width: 230px; background: rgba(251, 249, 244, 0.97); backdrop-filter: blur(12px); border-radius: 14px; padding: 6px; box-shadow: 0 18px 40px -12px rgba(20, 17, 14, 0.35); display: grid; gap: 2px; }
+.mood-menu[hidden] { display: none; }
+.mood-menu button { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 9px; font-size: 14px; text-align: left; color: var(--ink-soft); }
+.mood-menu button svg { width: 20px; height: 20px; flex: none; }
+.mood-menu button:hover { background: #efe9dd; color: var(--ink); }
+.mood-menu button[aria-checked='true'] { color: var(--ink); background: #ebe3d3; font-weight: 500; }

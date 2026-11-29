@@ -1,0 +1,42 @@
+/* "See it on your wall" */
+.rv { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: clamp(0px, 3vw, 32px); background: rgba(20, 17, 14, 0.6); backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.3s var(--ease); }
+.rv[hidden] { display: none; }
+.rv.open { opacity: 1; }
+.rv-card { width: min(1180px, 100%); max-height: 100%; overflow: auto; background: var(--paper-2); border-radius: 18px; box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.6); display: grid; }
+.rv-head { display: flex; justify-content: space-between; align-items: start; gap: 20px; padding: 20px 24px 14px; }
+.rv-head h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.1; }
+.rv-note { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+.rv-close { flex: none; width: 44px; height: 44px; border-radius: 50%; font-size: 16px; }
+.rv-close:hover { background: var(--ink); color: var(--paper); }
+.rv-stage { position: relative; aspect-ratio: 16 / 10; max-height: 62vh; width: 100%; background: #e9e3d7; overflow: hidden; }
+.rv-svg { width: 100%; height: 100%; display: block; touch-action: none; }
+.rv-art { cursor: grab; outline: none; }
+.rv-art:active { cursor: grabbing; }
+.rv-art:focus-visible { outline: 2px dashed var(--accent); }
+.rv-drag { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; background: rgba(20, 17, 14, 0.72); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 999px; pointer-events: none; transition: opacity 0.6s; white-space: nowrap; }
+.rv-drag.gone { opacity: 0; }
+.rv-controls { padding: 16px 24px 22px; display: grid; gap: 14px; }
+.rv-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 28px; }
+.rv-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-group[hidden], .rv-size[hidden] { display: none; }
+.rv-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #d6cdbd; font-size: 14px; display: inline-flex; align-items: center; cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.rv-chip:hover { border-color: var(--ink); }
+.rv-chip[aria-pressed='true'], .rv-upload.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.rv-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rv-swatch { width: 44px; height: 44px; border-radius: 50%; background: var(--c); border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: inset 0 0 0 3px var(--paper-2); }
+.rv-swatch[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--paper-2), 0 0 0 2px var(--ink); }
+.rv-size { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-soft); }
+.rv-size input { width: min(260px, 50vw); accent-color: var(--ink); }
+
+@media (max-width: 760px) {
+  .rv { padding: 0; place-items: stretch; }
+  .rv-card { border-radius: 0; height: 100%; align-content: start; }
+  .rv-head { padding: 14px 16px 10px; }
+  .rv-head h2 { font-size: 24px; }
+  .rv-stage { aspect-ratio: 4 / 5; max-height: 56vh; max-height: 56dvh; }
+  .rv-controls { padding: 14px 16px 22px; }
+  .rv-chip { padding: 0 13px; font-size: 13.5px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .rv-stage { max-height: 70vh; }
+}

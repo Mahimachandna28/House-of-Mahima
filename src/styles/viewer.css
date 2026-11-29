@@ -71,3 +71,7 @@
   .zoom-hint, .touch-hint { display: none !important; }
   .zoom-ctrls { left: auto; right: 10px; bottom: 50%; translate: 0 50%; flex-direction: column; }
 }
+
+.v-wall { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 1px solid #cfc5b4; border-radius: 999px; font-size: 14px; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.v-wall:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.v-wall svg { width: 20px; height: 20px; }

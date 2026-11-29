@@ -214,6 +214,8 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .site-footer { background: var(--night); color: var(--paper); padding: clamp(56px, 7vw, 88px) max(5vw, 18px) 28px; }
 .footer-top { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto; gap: 40px 64px; padding-bottom: 48px; border-bottom: 1px solid #332c25; }
 .logo-lg { font-size: 34px; }
+.footer-crest { width: 64px; margin-bottom: 14px; }
+.footer-crest .crest { width: 100%; height: auto; display: block; }
 .footer-tag { color: #b3a898; margin-top: 10px; max-width: 32ch; }
 .footer-nav, .footer-contact { display: grid; gap: 10px; align-content: start; }
 .footer-nav a, .footer-contact a { text-decoration: none; color: #d8cfc2; font-size: 15px; }

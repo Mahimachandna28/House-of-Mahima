@@ -2,6 +2,8 @@
  * Full-screen detail view: the artwork large, zoomable (wheel / pinch /
  * double-click) and pannable, with its story beside it.
  */
+import { RoomView } from './roomview.js';
+
 export class Viewer {
   constructor(root, artist, { onClose, onStep, onEnquire }) {
     this.root = root;
@@ -19,6 +21,10 @@ export class Viewer {
     this.isOpen = false;
 
     root.querySelector('[data-close]').addEventListener('click', () => this.close());
+    root.querySelector('.v-wall').addEventListener('click', () => {
+      this.room ??= new RoomView();
+      this.room.open(this.current);
+    });
     root.querySelector('.v-enquire').addEventListener('click', (e) => {
       if (!this.onEnquire) return;
       e.preventDefault();
@@ -31,7 +37,7 @@ export class Viewer {
     root.querySelector('[data-zoom-reset]').addEventListener('click', () => this.reset(true));
 
     window.addEventListener('keydown', (e) => {
-      if (!this.isOpen) return;
+      if (!this.isOpen || (this.room && !this.room.el.hidden)) return;
       if (e.key === 'Escape') this.close();
       if (e.key === 'ArrowRight') this.onStep(1);
       if (e.key === 'ArrowLeft') this.onStep(-1);

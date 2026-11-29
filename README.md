@@ -10,7 +10,13 @@
 | **Shop & Commissions** (`shop.html`) | Originals with prices, sold works, prints, how commissions work, enquiry form |
 | **Contact** (`contact.html`) | Contact form, email, Instagram, FAQs |
 
-Clicking any artwork, on any page, opens a zoomable detail view.
+Clicking any artwork, on any page, opens a zoomable detail view, with **See it on your wall**:
+the painting shown at true size in a living room, bedroom, study or entryway (wall colour and
+frame can be changed), or on a photo of the visitor's own wall, which never leaves their device.
+
+The 3D gallery opens on a sandstone facade with the House of Mahima crest. Carved doors swing open
+into a curved hall with a polished floor, mouldings, velvet ropes and benches. The light follows
+the visitor's clock (morning, daylight, sunset, night) and can be changed from the sun button.
 
 ## Tech stack
 
@@ -91,7 +97,11 @@ src/gallery.js        3D gallery wiring: loading, entering, picking, tour
 src/scene.js          builds the gallery: hall, doorway, lights, frames, labels
 src/walker.js         first-person movement + smooth camera "walks"
 src/viewer.js         zoomable artwork detail view
-src/textures.js       generated textures (wood floor, plaster, wall labels, lettering)
+src/entrance.js       the facade, arched doorway, carved doors, lanterns and courtyard
+src/lighting.js       time-of-day light moods and the sky
+src/roomview.js       "See it on your wall"
+src/crest.js          the House of Mahima crest (SVG for the site, canvas for 3D)
+src/textures.js       generated textures (wood, plaster, sandstone, teak, jali, labels, lettering)
 src/artworks.js       ← the collection and all site text: edit this
 public/artworks/      artwork images
 ```
