@@ -237,8 +237,11 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
       }),
     })
   );
-  endSign.position.copy(at(tMax - 0.01 / R, R, 2.2));
-  facing(endSign, tMax, -1);
+  // same angle as the end wall, just in front of its face (otherwise half of it sinks into the wall)
+  endSign.quaternion.copy(endWall.quaternion);
+  const wallFront = new THREE.Vector3(0, 0, 1).applyQuaternion(endWall.quaternion);
+  endSign.position.copy(endWall.position).addScaledVector(wallFront, 0.15 + 0.02);
+  endSign.position.y = 2.2;
   scene.add(endSign);
 
   // ── Paintings ─────────────────────────────────────────────
