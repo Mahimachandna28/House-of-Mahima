@@ -172,6 +172,5 @@ export const commissions = {
 export const faqs = [
   { q: 'Do you ship outside India?', a: 'Yes. Originals and prints ship worldwide, fully insured. Shipping is quoted at checkout depending on size and destination.' },
   { q: 'How do I buy an original?', a: 'Send an enquiry from the shop. You will get a reply with photos in daylight, shipping cost and payment options (UPI, bank transfer or card).' },
-  { q: 'Can I see a painting in person?', a: 'Studio visits can be arranged by appointment. Get in touch and mention which work you would like to see.' },
   { q: 'Do you accept returns?', a: 'Prints can be returned within 7 days if they arrive damaged. Originals are final sale, but every work is carefully checked before it ships.' },
 ];
