@@ -15,8 +15,8 @@ the painting shown at true size in a living room, bedroom, study or entryway (wa
 frame can be changed), or on a photo of the visitor's own wall, which never leaves their device.
 
 The 3D gallery opens on a sandstone facade with the House of Mahima crest. Carved doors swing open
-into a curved hall with a polished floor, mouldings, velvet ropes and benches. The light follows
-the visitor's clock (morning, daylight, sunset, night) and can be changed from the sun button.
+into a curved hall with a polished floor, mouldings, velvet ropes and benches. The gallery is
+always shown at night: a starry sky, glowing lanterns and jali windows, and spotlit paintings.
 
 ## Tech stack
 
@@ -98,7 +98,7 @@ src/scene.js          builds the gallery: hall, doorway, lights, frames, labels
 src/walker.js         first-person movement + smooth camera "walks"
 src/viewer.js         zoomable artwork detail view
 src/entrance.js       the facade, arched doorway, carved doors, lanterns and courtyard
-src/lighting.js       time-of-day light moods and the sky
+src/lighting.js       the night lighting and the sky (other moods kept for later)
 src/roomview.js       "See it on your wall"
 src/crest.js          the House of Mahima crest (SVG for the site, canvas for 3D)
 src/textures.js       generated textures (wood, plaster, sandstone, teak, jali, labels, lettering)

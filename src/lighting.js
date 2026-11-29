@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
 /*
- * Light that follows the visitor's own clock: morning, day, sunset and night.
+ * Light moods for the gallery. The site uses 'night'; the other moods are kept
+ * so a different look can be switched on later with lighting.set('day') etc.
  * Every value is blended smoothly when the mood changes.
  */
 export const MOODS = {
