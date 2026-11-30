@@ -253,3 +253,9 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* WhatsApp */
+.btn-wa svg { width: 20px; height: 20px; flex: none; }
+.contact-list .wa-link { display: inline-block; margin-top: 2px; font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: #1f7a4d; border-bottom: 1px solid currentColor; padding: 6px 0 2px; }
+.contact-list .wa-link:hover { color: var(--accent); }
+.contact-list li > a[data-phone] { display: block; }

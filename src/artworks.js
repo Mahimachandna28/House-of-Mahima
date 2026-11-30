@@ -118,12 +118,11 @@ export const artist = {
   studio: 'House of Mahima',
   tagline: 'Works by Mahima',
   email: 'hello@houseofmahima.com', // ← change to the real email
-  instagram: 'https://instagram.com/', // ← change to the real handle
-  instagramHandle: '@houseofmahima', // ← change
+  instagram: 'https://instagram.com/mahima.chandna',
+  instagramHandle: '@mahima.chandna',
+  phone: '+91 74891 93158', // shown on the site
+  whatsapp: '917489193158', // country code + number, digits only: contact and enquiry forms send here
   city: 'India', // ← e.g. 'New Delhi, India'
-  // Optional: paste a Formspree / Web3Forms endpoint here and the forms send
-  // straight to your inbox. Left empty, forms open the visitor's email app.
-  formEndpoint: '',
 };
 
 // ── About page ───────────────────────────────────────────────

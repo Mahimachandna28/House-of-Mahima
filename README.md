@@ -63,14 +63,12 @@ The same file holds the rest of the site's words: `artist` (email, Instagram, ci
 (bio, statement, milestones), `prints`, `commissions` and `faqs`. Put a photo of Mahima at
 `public/images/mahima.jpg` and the About page uses it automatically.
 
-### Making the forms deliver to an inbox
+### Where enquiries go: WhatsApp
 
-Out of the box, the contact and enquiry forms open the visitor's email app with the message written
-out. To receive them directly instead, create a free form at [Formspree](https://formspree.io)
-and paste its endpoint into `artist.formEndpoint`, e.g. `'https://formspree.io/f/abcdwxyz'`.
-
-> The images in `public/artworks/` now are generated placeholders (see
-> `scripts/make_placeholders.py`). Replace them with real artwork.
+The contact and shop enquiry forms open WhatsApp (the app on phones, WhatsApp Web or the desktop
+app on computers) with the visitor's enquiry written out to `artist.whatsapp`. The visitor taps
+send once and it arrives as a normal WhatsApp chat. To change the number, edit `whatsapp`
+(country code + number, digits only) and `phone` (how it's shown) in `src/artworks.js`.
 
 ## Controls
 

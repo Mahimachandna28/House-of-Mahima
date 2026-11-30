@@ -1,8 +1,9 @@
 /**
- * Contact + enquiry forms.
- * If `artist.formEndpoint` is set (Formspree, Web3Forms, …) the form is
- * POSTed there and the visitor sees a confirmation. Otherwise the visitor's
- * email app opens with the message written out, ready to send.
+ * Contact + enquiry forms → WhatsApp.
+ * Sending opens WhatsApp (the app on phones, WhatsApp Web or the desktop app
+ * on computers) with the visitor's enquiry already written out to Mahima's
+ * number (`artist.whatsapp`). They tap send once and it arrives as a normal
+ * WhatsApp chat.
  */
 const LABELS = {
   name: 'Name',
@@ -15,14 +16,21 @@ const LABELS = {
   size: 'Approx. size',
   budget: 'Budget',
   needed_by: 'Needed by',
-  subject: 'Subject',
+  subject: 'About',
   message: 'Message',
 };
+const INTEREST = {
+  original: 'Buying an original',
+  print: 'Ordering a print',
+  commission: 'A commission',
+  other: 'Something else',
+};
+const touch = matchMedia('(pointer: coarse)').matches;
 
 export function setupForm(form, artist) {
   const status = form.querySelector('.form-status');
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!form.checkValidity()) {
       form.reportValidity();
@@ -31,62 +39,47 @@ export function setupForm(form, artist) {
     // collect only the fields that are visible
     const data = {};
     for (const el of form.elements) {
-      if (!el.name || el.closest('[hidden]') || el.value === '') continue;
-      data[el.name] = el.value;
-    }
-    const subject = subjectFor(form.dataset.form, data);
-    const body = Object.entries(data)
-      .map(([k, v]) => (k === 'message' ? `\n${v}` : `${LABELS[k] || k}: ${v}`))
-      .join('\n');
-
-    const button = form.querySelector('[type=submit]');
-    status.className = 'form-status';
-
-    if (artist.formEndpoint) {
-      button.disabled = true;
-      status.textContent = 'Sending…';
-      try {
-        const res = await fetch(artist.formEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...data, _subject: subject }),
-        });
-        if (!res.ok) throw new Error(res.status);
-        form.reset();
-        form.dispatchEvent(new Event('change'));
-        status.classList.add('ok');
-        status.textContent = 'Thank you, your message has been sent. Mahima will reply within 2 working days.';
-      } catch {
-        status.classList.add('err');
-        setFallback(status, artist.email, 'Sorry, that didn’t go through. Please email ');
-      } finally {
-        button.disabled = false;
-      }
-      return;
+      if (!el.name || el.closest('[hidden]') || el.value.trim() === '') continue;
+      data[el.name] = el.value.trim();
     }
 
-    // no endpoint: hand over to the visitor's email app
-    const href = `mailto:${artist.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
-    setFallback(status, artist.email, 'Your email app should open with your message ready to send. If it doesn’t, write to ');
+    const url = `https://wa.me/${artist.whatsapp}?text=${encodeURIComponent(message(form.dataset.form, data))}`;
+    // phones: hand over to the WhatsApp app; computers: open WhatsApp Web in a new tab and keep the site open
+    if (touch) window.location.href = url;
+    else {
+      const w = window.open(url, '_blank');
+      if (w) w.opener = null;
+      else window.location.href = url;
+    }
+
+    status.className = 'form-status ok';
+    status.textContent = 'WhatsApp is opening with your message ready. Just tap send. ';
+    const again = document.createElement('a');
+    again.href = url;
+    again.target = '_blank';
+    again.rel = 'noopener';
+    again.textContent = 'Didn’t open? Try again';
+    const mail = document.createElement('a');
+    mail.href = `mailto:${artist.email}`;
+    mail.textContent = artist.email;
+    status.append(again, ', or email ', mail, '.');
   });
 }
 
-function setFallback(status, email, lead) {
-  status.textContent = lead;
-  const a = document.createElement('a');
-  a.href = `mailto:${email}`;
-  a.textContent = email;
-  status.append(a, '.');
-}
-
-function subjectFor(kind, d) {
-  if (kind === 'contact') return `${d.subject || 'Message'} from ${d.name}`;
-  const what = {
-    original: `Original: ${d.artwork || ''}`,
-    print: `Print enquiry: ${d.artwork || ''}`,
-    commission: 'Commission enquiry',
-    other: 'Enquiry',
-  }[d.interest];
-  return `${what} (${d.name})`;
+/** The WhatsApp message, written the way a person would send it. */
+function message(kind, d) {
+  const lines = [];
+  if (kind === 'contact') {
+    lines.push(`Hello Mahima, I'm ${d.name}.`, '', `*${d.subject || 'Message'}*`);
+  } else {
+    const what = INTEREST[d.interest] || 'Enquiry';
+    lines.push(`Hello Mahima, I'm ${d.name}.`, '', `*Enquiry: ${what}*`);
+  }
+  for (const [k, v] of Object.entries(d)) {
+    if (['name', 'message', 'subject', 'interest'].includes(k)) continue;
+    lines.push(`${LABELS[k] || k}: ${v}`);
+  }
+  if (d.message) lines.push('', d.message);
+  lines.push('', '(Sent from the House of Mahima website)');
+  return lines.join('\n');
 }

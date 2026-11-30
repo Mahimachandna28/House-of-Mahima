@@ -34,6 +34,10 @@ $$('[data-crest]').forEach((el) => (el.innerHTML = crestSVG({ ink: '#f2eee5', go
 $$('[data-email]').forEach((a) => ((a.href = `mailto:${artist.email}`), (a.textContent = artist.email)));
 $$('[data-instagram]').forEach((a) => (a.href = artist.instagram));
 $$('[data-instagram-handle]').forEach((a) => (a.textContent = artist.instagramHandle));
+$$('[data-instagram-text]').forEach((el) => (el.textContent = artist.instagramHandle));
+$$('[data-phone]').forEach((a) => ((a.href = `tel:+${artist.whatsapp}`), (a.textContent = artist.phone)));
+$$('[data-phone-text]').forEach((el) => (el.textContent = artist.phone));
+$$('[data-whatsapp]').forEach((a) => (a.href = `https://wa.me/${artist.whatsapp}`));
 $$('[data-city]').forEach((el) => (el.textContent = artist.city));
 $$('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
 $$('[data-statement]').forEach((el) => (el.textContent = `“${about.statement}”`));
