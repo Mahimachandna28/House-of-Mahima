@@ -246,18 +246,20 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
 
   // ── Paintings ─────────────────────────────────────────────
   const shadowMat = new THREE.MeshBasicMaterial({ map: T.softShadow(), transparent: true, opacity: 0.5, depthWrite: false });
+  const roundShadowMat = new THREE.MeshBasicMaterial({ map: T.softShadow(true), transparent: true, opacity: 0.55, depthWrite: false });
   const postGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.86, 12);
   const postBase = new THREE.CylinderGeometry(0.15, 0.17, 0.04, 24);
   const postTop = new THREE.SphereGeometry(0.05, 16, 12);
 
   artworks.forEach((art, i) => {
     const tex = textures[i];
+    const round = art.shape === 'round';
     const aspect = tex.image.width / tex.image.height;
-    const maxSide = 2.1;
+    const maxSide = round ? 1.4 : 2.1; // a plate is smaller than a canvas
     const w = aspect >= 1 ? maxSide : maxSide * aspect;
     const h = aspect >= 1 ? maxSide / aspect : maxSide;
-    const mat = 0.12;
-    const frame = 0.07;
+    const mat = round ? 0 : 0.12;
+    const frame = round ? 0 : 0.07;
     const fw = w + 2 * (mat + frame);
     const fh = h + 2 * (mat + frame);
 
@@ -271,21 +273,40 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
     const normal = hangOnWall(group, theta, wallR, HALL.artY, left ? 0.04 : 0.01);
     scene.add(group);
 
-    // soft shadow the frame casts on the wall (light comes from above)
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.28, fh * 1.22), shadowMat);
-    shadow.position.set(0.02, -0.09, 0.002);
-    shadow.renderOrder = -1;
-
-    const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.06), frameMat);
-    frameMesh.position.z = 0.03;
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mat, h + 2 * mat), matboardMat);
-    board.position.z = 0.061;
-    const canvasMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#f4f4f4' })
-    );
-    canvasMesh.position.z = 0.063;
-    group.add(shadow, frameMesh, board, canvasMesh);
+    let parts;
+    if (round) {
+      // a round work (a decorated plate) hangs on the wall as itself: no frame, no mat
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.3, fh * 1.3), roundShadowMat);
+      shadow.position.set(0.02, -0.08, 0.002);
+      shadow.renderOrder = -1;
+      const disc = new THREE.Mesh(
+        new THREE.CircleGeometry(w / 2, 96),
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#f4f4f4', transparent: true, alphaTest: 0.4 })
+      );
+      disc.position.z = 0.04;
+      // thin rim so the plate reads as an object with depth
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, 0.035, 96, 1, true), new THREE.MeshStandardMaterial({ color: '#1d2a5a', roughness: 0.5 }));
+      rim.rotation.x = Math.PI / 2;
+      rim.position.z = 0.022;
+      group.add(shadow, rim, disc);
+      parts = [disc];
+    } else {
+      // soft shadow the frame casts on the wall (light comes from above)
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.28, fh * 1.22), shadowMat);
+      shadow.position.set(0.02, -0.09, 0.002);
+      shadow.renderOrder = -1;
+      const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.06), frameMat);
+      frameMesh.position.z = 0.03;
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mat, h + 2 * mat), matboardMat);
+      board.position.z = 0.061;
+      const canvasMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#f4f4f4' })
+      );
+      canvasMesh.position.z = 0.063;
+      group.add(shadow, frameMesh, board, canvasMesh);
+      parts = [frameMesh, board, canvasMesh];
+    }
 
     // wall label, placed on the wall itself to the visitor's right of the painting
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.236), new THREE.MeshStandardMaterial({ map: T.plaque(art, i), roughness: 0.8 }));
@@ -327,7 +348,7 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
 
     const center = group.localToWorld(new THREE.Vector3(0, 0, 0.06));
     const p = { index: i, art, group, w: fw, h: fh, center, normal };
-    for (const m of [frameMesh, board, canvasMesh, label]) {
+    for (const m of [...parts, label]) {
       m.userData.painting = p;
       world.clickables.push(m);
     }

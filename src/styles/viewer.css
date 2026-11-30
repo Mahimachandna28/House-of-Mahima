@@ -75,3 +75,16 @@
 .v-wall { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 1px solid #cfc5b4; border-radius: 999px; font-size: 14px; transition: border-color 0.2s, background 0.2s, color 0.2s; }
 .v-wall:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .v-wall svg { width: 20px; height: 20px; }
+
+/* the painting / in a room */
+.v-views { display: flex; gap: 10px; }
+.v-views[hidden], .v-meta[hidden], .v-meta [hidden] { display: none; }
+.v-views button { display: grid; gap: 6px; justify-items: start; font-size: 12.5px; color: var(--ink-soft); padding: 0; }
+.v-views img { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; border: 2px solid transparent; outline: 1px solid #e4ddd0; transition: border-color 0.2s; background: #efe9dd; }
+.v-views [aria-pressed='true'] { color: var(--ink); font-weight: 500; }
+.v-views [aria-pressed='true'] img { border-color: var(--ink); }
+.v-views button:hover img { border-color: #b9ae9c; }
+/* a room photo is shown as a photograph, not framed */
+.viewer-img.photo { box-shadow: 0 30px 70px -24px rgba(31, 27, 23, 0.45); border-radius: 4px; }
+/* a round work (plate) is shown as itself */
+.viewer-img.round { box-shadow: none; filter: drop-shadow(0 26px 30px rgba(31, 27, 23, 0.35)); }

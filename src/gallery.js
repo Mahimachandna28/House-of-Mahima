@@ -292,7 +292,8 @@ function buildCollectionGrid() {
     const b = document.createElement('button');
     b.innerHTML = `<img src="${a.image}" alt="" loading="lazy" /><strong></strong><span></span>`;
     b.querySelector('strong').textContent = a.title;
-    b.querySelector('span').textContent = `${a.year} · ${a.medium}`;
+    b.querySelector('span').textContent = [a.year, a.medium].filter(Boolean).join(' · ') || (a.available ? 'Available' : 'Private collection');
+    if (a.shape === 'round') b.querySelector('img').classList.add('round');
     b.addEventListener('click', () => {
       closePanel();
       goTo(i, { open: true });

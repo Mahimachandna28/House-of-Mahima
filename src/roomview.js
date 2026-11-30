@@ -80,9 +80,10 @@ const FURNITURE = {
     <ellipse cx="-31" cy="-35" rx="16" ry="3" fill="rgba(0,0,0,.12)"/><path d="M-46 -26 h30 l-4 -12 h-22 Z" fill="#c9b7a0"/>`,
 };
 
-function parseSize(size) {
+function parseSize(size, aspect = 0.8) {
   const m = String(size).match(/([\d.]+)\s*[×x]\s*([\d.]+)\s*(cm|in)?/i);
-  if (!m) return { w: 60, h: 80, known: false };
+  // size not filled in yet: assume the long side is 60 cm, keeping the painting's proportions
+  if (!m) return aspect >= 1 ? { w: 60, h: 60 / aspect, known: false } : { w: 60 * aspect, h: 60, known: false };
   const k = m[3] && m[3].toLowerCase() === 'in' ? 2.54 : 1;
   return { w: +m[1] * k, h: +m[2] * k, known: true };
 }
@@ -212,6 +213,16 @@ export class RoomView {
   open(art) {
     this.art = art;
     this.size = parseSize(art.size);
+    // learn the real proportions from the image when the size isn't known
+    if (!this.size.known) {
+      const probe = new Image();
+      probe.onload = () => {
+        if (this.art !== art) return;
+        this.size = parseSize(art.size, probe.naturalWidth / probe.naturalHeight);
+        this.render();
+      };
+      probe.src = art.image;
+    }
     this.offset = { x: 0, y: 0 };
     this.el.hidden = false;
     this.el.querySelector('.rv-drag').classList.remove('gone');
@@ -246,18 +257,24 @@ export class RoomView {
     const { w, h, known } = this.size;
     el.querySelector('.rv-note').textContent = photo
       ? 'Your photo stays on your device. Drag and resize the painting to fit your wall.'
-      : `${this.art.title}, ${this.art.size}${known ? ', shown at true size' : ''}`;
+      : known
+        ? `${this.art.title}, ${this.art.size}, shown at true size`
+        : `${this.art.title}, shown at an approximate size`;
 
-    // painting with frame and mat, in centimetres
-    const fr = this.frame === 'none' ? 0 : 2.6;
-    const mat = this.frame === 'none' ? 0 : Math.max(5, Math.min(w, h) * 0.1);
+    // painting with frame and mat, in centimetres (round works such as plates hang as they are)
+    const round = this.art.shape === 'round';
+    el.querySelector('.rv-row > .rv-group:last-child').hidden = round;
+    const fr = this.frame === 'none' || round ? 0 : 2.6;
+    const mat = this.frame === 'none' || round ? 0 : Math.max(5, Math.min(w, h) * 0.1);
     const W = w + 2 * (fr + mat);
     const H = h + 2 * (fr + mat);
     const frameFill = this.frame === 'gold' ? 'url(#rv-gold)' : '#1c1916';
     this.artG.setAttribute('aria-label', `${this.art.title} on the wall`);
     this.artG.innerHTML = `
       <defs><linearGradient id="rv-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c983"/><stop offset=".5" stop-color="#b48a45"/><stop offset="1" stop-color="#d9b56e"/></linearGradient></defs>
-      <rect x="${-W / 2 + 1.2}" y="${-H + 2.6}" width="${W}" height="${H}" fill="rgba(0,0,0,.32)" filter="url(#rv-shadow)"/>
+      ${round
+        ? `<ellipse cx="1.2" cy="${-H / 2 + 2.6}" rx="${W / 2}" ry="${H / 2}" fill="rgba(0,0,0,.32)" filter="url(#rv-shadow)"/>`
+        : `<rect x="${-W / 2 + 1.2}" y="${-H + 2.6}" width="${W}" height="${H}" fill="rgba(0,0,0,.32)" filter="url(#rv-shadow)"/>`}
       ${fr ? `<rect x="${-W / 2}" y="${-H}" width="${W}" height="${H}" fill="${frameFill}"/><rect x="${-W / 2 + fr}" y="${-H + fr}" width="${W - 2 * fr}" height="${H - 2 * fr}" fill="#fbf9f4"/>` : ''}
       <image href="${this.art.image}" x="${-w / 2}" y="${-H + fr + mat}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
     this.dims = { W, H };

@@ -1,115 +1,148 @@
 // ─────────────────────────────────────────────────────────────
-//  THE COLLECTION
-//  To add or change a piece: put the image in /public/artworks/
-//  and edit (or add) an entry below. Order = order on the walls.
-//  `size` is the real-world size in cm, used only for display text.
-//  `price` is shown in the shop for works that are `available`.
-//  `featured: true` puts a work in the home page's selected works.
+//  THE COLLECTION: Mahima's paintings
+//  To add or change a piece: put the painting's image in /public/artworks/
+//  (and optionally a photo of it in a room in /public/artworks/rooms/),
+//  then edit or add an entry below. Order = order on the gallery walls.
+//
+//  title        the painting's name
+//  year         e.g. 2025 (leave '' if you'd rather not show it)
+//  medium       e.g. 'Acrylic on canvas', 'Mixed media with stones'
+//  size         real size, e.g. '60 × 75 cm'. Used for "See it on your wall"
+//               to show the painting at true size, so please fill it in.
+//  price        e.g. '₹18,000'. Empty shows "Price on request".
+//  available    true = for sale, false = sold / in a private collection
+//  featured     true = shown on the home page
+//  room         photo of the painting in a room ("In a room" view)
+//  shape        'round' for round works such as plates
+//  Anything left empty is simply hidden on the site.
 // ─────────────────────────────────────────────────────────────
 export const artworks = [
   {
-    image: 'artworks/01-dawn.jpg',
-    title: 'First Light',
+    id: 'adiyogi',
+    image: 'artworks/adiyogi.jpg',
+    room: 'artworks/rooms/adiyogi.jpg',
+    title: 'Adiyogi',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'Shiva in deep meditation beneath a sky full of stars, with the crescent moon resting in his hair.',
+    available: true,
     featured: true,
-    price: '₹18,000', // shown in the shop while available
-    year: 2025,
-    medium: 'Acrylic on canvas',
-    size: '60 × 75 cm',
-    description:
-      'Morning arrives slowly — a study of the warm hush before the day begins.',
-    available: true,
   },
   {
-    image: 'artworks/02-river.jpg',
-    title: 'Where the River Rests',
+    id: 'banaras-ghats',
+    image: 'artworks/banaras-ghats.jpg',
+    room: 'artworks/rooms/banaras-ghats.jpg',
+    title: 'Banaras at Sunset',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'The ghats of Varanasi at dusk, with temple spires, the evening aarti and lamps glowing on the Ganga.',
+    available: true,
     featured: true,
-    price: '₹32,000', // shown in the shop while available
-    year: 2025,
-    medium: 'Oil on canvas',
-    size: '90 × 60 cm',
-    description: 'Blue on blue, the stillness of water that has stopped hurrying.',
-    available: true,
   },
   {
-    image: 'artworks/03-marigold.jpg',
-    title: 'Marigold',
+    id: 'shrinathji',
+    image: 'artworks/shrinathji.jpg',
+    room: 'artworks/rooms/shrinathji.jpg',
+    title: 'Shrinathji',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'Shrinathji in the Pichwai tradition, with a peacock-feather crown, lotuses and jewelled garlands on a glowing saffron ground.',
+    available: true,
     featured: true,
-    year: 2024,
-    medium: 'Acrylic on board',
-    size: '50 × 50 cm',
-    description: 'Festival colours remembered from childhood doorways.',
-    available: false,
   },
   {
-    image: 'artworks/04-monsoon.jpg',
-    title: 'Monsoon Garden',
-    price: '₹24,000', // shown in the shop while available
-    year: 2024,
-    medium: 'Mixed media',
-    size: '55 × 80 cm',
-    description: 'Wet leaves, warm earth, and the smell of the first rain.',
+    id: 'forest-train',
+    image: 'artworks/forest-train.jpg',
+    room: 'artworks/rooms/forest-train.jpg',
+    title: 'Through the Forest',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'A steam train crossing a wooden trestle bridge through a deep green forest.',
     available: true,
-  },
-  {
-    image: 'artworks/05-dusk.jpg',
-    title: 'Dusk, Unspoken',
     featured: true,
-    price: '₹38,000', // shown in the shop while available
-    year: 2024,
-    medium: 'Oil on canvas',
-    size: '100 × 62 cm',
-    description: 'A single red note in a quiet evening sky.',
+  },
+  {
+    id: 'krishna-calf',
+    image: 'artworks/krishna-calf.jpg',
+    room: 'artworks/rooms/krishna-calf.jpg',
+    title: 'Krishna and the Calf',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'Krishna holding a calf close, crowned with flowers and a peacock feather.',
     available: true,
-  },
-  {
-    image: 'artworks/06-bloom.jpg',
-    title: 'Bloom',
-    year: 2023,
-    medium: 'Watercolour',
-    size: '40 × 50 cm',
-    description: 'Soft petals, softer edges — letting the water decide.',
-    available: false,
-  },
-  {
-    image: 'artworks/07-indigo.jpg',
-    title: 'Indigo Dreams',
     featured: true,
-    price: '₹26,000', // shown in the shop while available
-    year: 2023,
-    medium: 'Acrylic on canvas',
-    size: '70 × 70 cm',
-    description: 'Deep sea, deep sleep, and everything in between.',
+  },
+  {
+    id: 'butterfly',
+    image: 'artworks/butterfly.jpg',
+    room: 'artworks/rooms/butterfly.jpg',
+    title: 'Blue Butterfly',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'A textured blue butterfly emerging from a spray of white blossoms.',
     available: true,
   },
   {
-    image: 'artworks/08-earth.jpg',
-    title: 'Terracotta',
-    price: '₹30,000', // shown in the shop while available
-    year: 2023,
-    medium: 'Oil on linen',
-    size: '90 × 65 cm',
-    description: 'The colours of clay, hands, and old village walls.',
+    id: 'khatu-shyam',
+    image: 'artworks/khatu-shyam.jpg',
+    room: 'artworks/rooms/khatu-shyam.jpg',
+    title: 'Khatu Shyam Ji',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'Shyam Baba adorned with marigold and rose garlands, a jewelled turban and a peacock feather.',
     available: true,
-  },
-  {
-    image: 'artworks/09-silence.jpg',
-    title: 'Silence',
-    year: 2022,
-    medium: 'Charcoal & acrylic',
-    size: '50 × 70 cm',
-    description: 'What remains when colour leaves the room.',
-    available: false,
-  },
-  {
-    image: 'artworks/10-festival.jpg',
-    title: 'Festival Night',
     featured: true,
-    price: '₹28,000', // shown in the shop while available
-    year: 2022,
-    medium: 'Acrylic on canvas',
-    size: '80 × 60 cm',
-    description: 'Lights, music, and a crowd that becomes one colour.',
+  },
+  {
+    id: 'devi-trishul',
+    image: 'artworks/devi-trishul.jpg',
+    room: 'artworks/rooms/devi-trishul.jpg',
+    title: 'Shakti',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'The Devi in black, white and gold, beside her trishul.',
     available: true,
+  },
+  {
+    id: 'shiv-parvati',
+    image: 'artworks/shiv-parvati.jpg',
+    room: 'artworks/rooms/shiv-parvati.jpg',
+    title: 'Shiva and Parvati',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'Shiva and Parvati in a quiet embrace, painted in soft, flowing colour.',
+    available: true,
+  },
+  {
+    id: 'mandala-plate',
+    image: 'artworks/mandala-plate.webp',
+    room: 'artworks/rooms/mandala-plate.jpg',
+    title: 'Mandala Plate',
+    year: '',
+    medium: '',
+    size: '',
+    price: '',
+    description: 'A hand-decorated mandala plate in deep blue, with mirror work and pearl detailing.',
+    available: true,
+    shape: 'round',
   },
 ];
 

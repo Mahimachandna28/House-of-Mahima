@@ -64,8 +64,12 @@ function view(art, set = artworks) {
   viewer.open({ index: at, art }, set.length);
 }
 
+// round works (plates) are shown as themselves; paintings get a frame and mat
+const altText = (a) => [a.title, a.year, a.medium].filter(Boolean).join(', ');
 const framed = (a, attrs = '') =>
-  `<div class="frame"${attrs}><img src="${esc(a.image)}" alt="${esc(`${a.title}, ${a.year}. ${a.medium}.`)}" loading="lazy" /></div>`;
+  `<div class="frame${a.shape === 'round' ? ' round' : ''}"${attrs}><img src="${esc(a.image)}" alt="${esc(altText(a))}" loading="lazy" /></div>`;
+// "2025 · Acrylic on canvas · 60 × 75 cm", leaving out anything not filled in
+const details = (a, ...keys) => keys.map((k) => String(a[k] ?? '').trim()).filter(Boolean).map(esc).join(' · ');
 
 // ── Enquiry hand-off (works across pages) ───────────────────
 function goEnquire(interest, title) {
@@ -92,13 +96,13 @@ if (page === 'home') {
   const stack = $('#heroStack');
   const caption = $('#heroCaption');
   stack.innerHTML = featured
-    .map((a, i) => `<button class="frame${i ? '' : ' show'}" data-i="${i}" aria-label="View ${esc(a.title)}"><img src="${esc(a.image)}" alt="" /></button>`)
+    .map((a, i) => `<button class="frame${a.shape === 'round' ? ' round' : ''}${i ? '' : ' show'}" data-i="${i}" aria-label="View ${esc(a.title)}"><img src="${esc(a.image)}" alt="" /></button>`)
     .join('');
   let h = 0;
   const showHero = (i) => {
     $$('.frame', stack).forEach((f, k) => f.classList.toggle('show', k === i));
     const a = featured[i];
-    caption.innerHTML = `<strong>${esc(a.title)}</strong>${esc(a.year)} · ${esc(a.medium)}`;
+    caption.innerHTML = `<strong>${esc(a.title)}</strong>${details(a, 'year', 'medium')}`;
   };
   showHero(0);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -113,7 +117,7 @@ if (page === 'home') {
     .map(
       (a, i) => `<button class="work reveal" data-i="${i}">
         ${framed(a)}
-        <span class="label"><strong>${esc(a.title)}</strong><span>${esc(a.year)} · ${esc(a.medium)} · ${esc(a.size)}</span></span>
+        <span class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></span>
       </button>`
     )
     .join('');
@@ -123,8 +127,10 @@ if (page === 'home') {
   });
 
   // commission teaser image
-  const pick = artworks.find((a) => a.title === 'Monsoon Garden') || artworks[0];
-  $('#commissionArt').innerHTML = `<img src="${esc(pick.image)}" alt="" loading="lazy" />`;
+  // a large painting shown in a living room: the best picture of what a commission becomes
+  const pick = artworks.find((a) => a.id === 'shiv-parvati' && a.room) || artworks.find((a) => a.room) || artworks[0];
+  $('#commissionArt').classList.toggle('room-photo', !!pick.room);
+  $('#commissionArt').innerHTML = `<img src="${esc(pick.room || pick.image)}" alt="${esc(`${pick.title} in a living room`)}" loading="lazy" />`;
   $('#commissionArt').setAttribute('aria-label', `View ${pick.title}`);
   $('#commissionArt').addEventListener('click', () => view(pick));
 }
@@ -156,7 +162,7 @@ if (page === 'shop') {
     .map(
       (a, i) => `<article class="shop-card reveal">
         <button class="open" data-i="${i}" aria-label="View ${esc(a.title)} up close">${framed(a)}</button>
-        <div class="label"><strong>${esc(a.title)}</strong><span>${esc(a.year)} · ${esc(a.medium)} · ${esc(a.size)}</span></div>
+        <div class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></div>
         <div class="card-row"><span class="label"><span class="price">${esc(a.price || 'Price on request')}</span></span>
           <button class="btn btn-ghost" data-buy="${i}">Enquire to buy</button></div>
       </article>`
@@ -170,8 +176,9 @@ if (page === 'shop') {
   });
 
   $('#soldGrid').innerHTML = sold
-    .map((a, i) => `<button data-i="${i}"><img src="${esc(a.image)}" alt="" loading="lazy" /><strong>${esc(a.title)}</strong><span>${esc(a.year)} · Sold</span></button>`)
+    .map((a, i) => `<button data-i="${i}"><img src="${esc(a.image)}" alt="" loading="lazy" /><strong>${esc(a.title)}</strong><span>${a.year ? `${esc(a.year)} · ` : ''}Sold</span></button>`)
     .join('');
+  $('#soldGrid').parentElement.hidden = !sold.length; // no sold works yet: hide the section
   $('#soldGrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i]');
     if (b) view(sold[+b.dataset.i], sold);

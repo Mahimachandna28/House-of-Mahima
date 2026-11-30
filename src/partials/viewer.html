@@ -13,10 +13,14 @@
   <aside class="viewer-info">
     <p class="v-index"></p>
     <h2 class="v-title"></h2>
+    <div class="v-views" role="group" aria-label="Choose a view">
+      <button type="button" data-view="art" aria-pressed="true"><img alt="" /><span>The painting</span></button>
+      <button type="button" data-view="room" aria-pressed="false"><img alt="" /><span>In a room</span></button>
+    </div>
     <dl class="v-meta">
-      <div><dt>Year</dt><dd class="v-year"></dd></div>
-      <div><dt>Medium</dt><dd class="v-medium"></dd></div>
-      <div><dt>Size</dt><dd class="v-size"></dd></div>
+      <div data-row="year"><dt>Year</dt><dd class="v-year"></dd></div>
+      <div data-row="medium"><dt>Medium</dt><dd class="v-medium"></dd></div>
+      <div data-row="size"><dt>Size</dt><dd class="v-size"></dd></div>
     </dl>
     <p class="v-desc"></p>
     <p><span class="v-status"></span></p>

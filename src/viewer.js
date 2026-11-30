@@ -21,6 +21,7 @@ export class Viewer {
     this.isOpen = false;
 
     root.querySelector('[data-close]').addEventListener('click', () => this.close());
+    root.querySelectorAll('.v-views [data-view]').forEach((b) => b.addEventListener('click', () => this.show(b.dataset.view)));
     root.querySelector('.v-wall').addEventListener('click', () => {
       this.room ??= new RoomView();
       this.room.open(this.current);
@@ -129,23 +130,47 @@ export class Viewer {
     const r = this.root;
     r.querySelector('.v-index').textContent = `${String(painting.index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
     r.querySelector('.v-title').textContent = a.title;
-    r.querySelector('.v-year').textContent = a.year;
-    r.querySelector('.v-medium').textContent = a.medium;
-    r.querySelector('.v-size').textContent = a.size;
-    r.querySelector('.v-desc').textContent = a.description;
+    // details: rows that aren't filled in are hidden
+    let shown = 0;
+    for (const k of ['year', 'medium', 'size']) {
+      const v = String(a[k] ?? '').trim();
+      r.querySelector(`.v-${k}`).textContent = v;
+      r.querySelector(`[data-row="${k}"]`).hidden = !v;
+      if (v) shown++;
+    }
+    r.querySelector('.v-meta').hidden = !shown;
+    r.querySelector('.v-desc').textContent = a.description || '';
     const badge = r.querySelector('.v-status');
     badge.textContent = a.available ? 'Available' : 'In a private collection';
     badge.classList.toggle('sold', !a.available);
     const enquire = r.querySelector('.v-enquire');
-    enquire.href = `mailto:${this.artist.email}?subject=${encodeURIComponent(`Enquiry: "${a.title}" (${a.year})`)}`;
+    enquire.href = `mailto:${this.artist.email}?subject=${encodeURIComponent(`Enquiry: "${a.title}"${a.year ? ` (${a.year})` : ''}`)}`;
     enquire.textContent = a.available ? `Enquire about this piece${a.price ? ` · ${a.price}` : ''}` : 'Ask about prints & commissions';
-    this.img.src = a.image;
-    this.img.alt = `${a.title}, ${a.year}. ${a.medium}.`;
-    this.reset();
+    this.alt = [a.title, a.year, a.medium].filter(Boolean).join(', ');
+    // two views when there's a room photo: the painting itself, and the painting in a room
+    const views = r.querySelector('.v-views');
+    views.hidden = !a.room;
+    if (a.room) {
+      views.querySelector('[data-view="art"] img').src = a.image;
+      views.querySelector('[data-view="room"] img').src = a.room;
+    }
+    this.show('art');
     r.hidden = false;
     requestAnimationFrame(() => r.classList.add('open'));
     this.isOpen = true;
     r.querySelector('[data-close]').focus({ preventScroll: true });
+  }
+
+  /** Switch the big image between the painting and the room photo. */
+  show(view) {
+    const a = this.current;
+    const room = view === 'room' && a.room;
+    this.img.src = room ? a.room : a.image;
+    this.img.alt = room ? `${this.alt}, shown in a room` : this.alt;
+    this.img.classList.toggle('round', !room && a.shape === 'round');
+    this.img.classList.toggle('photo', !!room);
+    this.root.querySelectorAll('.v-views [data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === (room ? 'room' : 'art')));
+    this.reset();
   }
 
   close(silent = false) {

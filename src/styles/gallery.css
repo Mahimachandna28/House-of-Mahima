@@ -97,3 +97,5 @@ html, body { height: 100%; overflow: hidden; background: var(--night); overscrol
   .topbar nav button, .topbar nav a { padding: 7px 9px; font-size: 12px; }
   .topbar nav [data-home], .topbar nav a[href="about.html"] { display: none; }
 }
+
+.grid img.round { object-fit: contain; background: none; }

@@ -98,10 +98,16 @@ export function plaque(art, index) {
   g.font = `600 50px ${SERIF}`;
   wrap(g, art.title, 40, 125, 560, 52, 2);
   g.fillStyle = '#4a433b';
-  g.font = `400 26px ${SANS}`;
-  g.fillText(`${art.year}`, 40, 235);
-  g.fillText(art.medium, 40, 272);
-  g.fillText(art.size, 40, 309);
+  // museum label: year, medium and size, skipping any that aren't filled in;
+  // with none of them, a short line about the work instead
+  const details = [art.year, art.medium, art.size].filter((x) => String(x ?? '').trim());
+  if (details.length) {
+    g.font = `400 26px ${SANS}`;
+    details.forEach((d, i) => g.fillText(String(d), 40, 235 + i * 37));
+  } else if (art.description) {
+    g.font = `400 22px ${SANS}`;
+    wrap(g, art.description, 40, 232, 520, 31, 3);
+  }
   if (art.available) {
     g.fillStyle = '#b5523b';
     g.beginPath();
@@ -221,15 +227,19 @@ export function sandstone(repeat, base = '#e2d2b4') {
 }
 
 /** Soft blurred rectangle used as a contact shadow behind frames */
-let _shadow;
-export function softShadow() {
-  if (_shadow) return _shadow;
+const _shadows = {};
+export function softShadow(round = false) {
+  if (_shadows[round]) return _shadows[round];
   const [c, g] = canvas(256, 256);
   g.filter = 'blur(18px)';
   g.fillStyle = 'rgba(0,0,0,0.85)';
-  g.fillRect(40, 40, 176, 176);
-  _shadow = finish(c);
-  return _shadow;
+  if (round) {
+    g.beginPath();
+    g.arc(128, 128, 88, 0, Math.PI * 2);
+    g.fill();
+  } else g.fillRect(40, 40, 176, 176);
+  _shadows[round] = finish(c);
+  return _shadows[round];
 }
 
 /** Vertical fade used for soft shading where walls meet the floor */

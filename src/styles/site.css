@@ -255,3 +255,10 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .contact-list .wa-link { display: inline-block; margin-top: 2px; font-family: var(--sans); font-size: 14.5px; font-weight: 500; color: #1f7a4d; border-bottom: 1px solid currentColor; padding: 6px 0 2px; }
 .contact-list .wa-link:hover { color: var(--accent); }
 .contact-list li > a[data-phone] { display: block; }
+
+/* round works (plates): no frame or mat, just a soft shadow */
+.frame.round { background: none; padding: 0; box-shadow: none; border-radius: 50%; filter: drop-shadow(0 22px 24px rgba(20, 17, 14, 0.35)); }
+.work:hover .frame.round { box-shadow: none; }
+/* commission teaser: a room photograph rather than a framed painting */
+.frame.room-photo { padding: 0; box-shadow: 0 30px 70px -26px rgba(20, 17, 14, 0.55); border-radius: 4px; overflow: hidden; max-width: 520px; }
+.frame.room-photo img { display: block; }
