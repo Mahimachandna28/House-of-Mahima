@@ -6,7 +6,7 @@
 |---|---|
 | **Home** (`index.html`) | Spotlit hero, artist statement, selected works, gallery invitation, commissions teaser |
 | **The Gallery** (`gallery.html`) | 3D exhibition: step through the doors, walk a curved hall, click a painting to zoom in |
-| **About** (`about.html`) | Bio, story, artist statement, milestones |
+| **About** (`about.html`) | Bio, story, artist statement |
 | **Shop & Commissions** (`shop.html`) | Originals with prices, sold works, prints, how commissions work, enquiry form |
 | **Contact** (`contact.html`) | Contact form, email, Instagram, FAQs |
 
@@ -60,7 +60,7 @@ right walls in the order they appear in the list. Add `price: '₹20,000'` to sh
 and `featured: true` to show a work on the home page.
 
 The same file holds the rest of the site's words: `artist` (email, Instagram, city), `about`
-(bio, statement, milestones), `prints`, `commissions` and `faqs`. Put a photo of Mahima at
+(bio and statement), `prints`, `commissions` and `faqs`. Put a photo of Mahima at
 `public/images/mahima.jpg` and the About page uses it automatically.
 
 ### Where enquiries go: WhatsApp

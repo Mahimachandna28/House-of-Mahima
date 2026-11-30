@@ -133,7 +133,6 @@ if (page === 'home') {
 if (page === 'about') {
   $('[data-about-intro]').textContent = about.intro;
   $('#story').innerHTML = about.story.map((p) => `<p>${esc(p)}</p>`).join('');
-  $('#timeline').innerHTML = about.timeline.map((t) => `<li><b>${esc(t.year)}</b><span>${esc(t.text)}</span></li>`).join('');
   // portrait: uses images/mahima.jpg when it exists, otherwise an artwork stands in
   const img = $('#portraitImg');
   img.alt = 'Mahima Chandna';

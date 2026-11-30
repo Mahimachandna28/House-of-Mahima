@@ -143,9 +143,6 @@ p + p { margin-top: 1em; }
 
 /* ── About ────────────────────────────────────────── */
 .portrait figcaption { margin-top: 18px; font-size: 13px; color: var(--ink-soft); text-align: center; }
-.timeline { list-style: none; padding: 0; margin: 0; border-top: 1px solid #d9d1c3; }
-.timeline li { display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 20px 0; border-bottom: 1px solid #d9d1c3; }
-.timeline b { font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1.1; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .chips span { padding: 8px 14px; border-radius: 999px; background: #e8e1d4; font-size: 14px; }
 
@@ -243,7 +240,6 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   .scroll-cue { display: none; }
   .form { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); }
-  .timeline li { grid-template-columns: 1fr; gap: 4px; }
   .actions .btn { flex: 1 1 100%; }
   .card-row { flex-wrap: wrap; }
   .card-row .btn { flex: 1 1 100%; }

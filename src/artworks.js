@@ -136,12 +136,6 @@ export const about = {
   ],
   statement:
     'I paint the feeling of a place more than the place itself. If a painting makes you stop for a moment and remember something of your own, it has done its work.',
-  timeline: [
-    { year: '2026', text: 'Launch of House of Mahima and the online walk-through exhibition' },
-    { year: '2025', text: 'First Light series: new works in acrylic' },
-    { year: '2024', text: 'Group exhibition (add venue and city)' },
-    { year: '2023', text: 'First commissioned works for private collectors' },
-  ],
 };
 
 // ── Shop page ────────────────────────────────────────────────
