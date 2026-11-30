@@ -22,6 +22,23 @@ export const HALL = {
  *     P(θ) = C + R · (−cos θ, 0, −sin θ),   C = (R, 0, 0)
  * so the doorway (θ = 0) sits at the origin and the hall starts heading −z.
  */
+/** Average colour around an image's border: used for the sides of a frame or canvas. */
+function edgeColour(img) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0, 32, 32);
+  const d = g.getImageData(0, 0, 32, 32).data;
+  let r = 0, gg = 0, b = 0, n = 0;
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      if (x > 1 && x < 30 && y > 1 && y < 30) continue; // border pixels only
+      const i = (y * 32 + x) * 4;
+      r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++;
+    }
+  return new THREE.Color(`rgb(${Math.round(r / n)}, ${Math.round(gg / n)}, ${Math.round(b / n)})`).convertSRGBToLinear();
+}
+
 export function buildGallery(scene, artworks, textures, artist, { reflections = true } = {}) {
   const W = HALL.width;
   const H = HALL.height;
@@ -66,7 +83,6 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
   const trimMat = new THREE.MeshStandardMaterial({ color: '#d9d2c4', roughness: 0.8 });
   const mouldMat = new THREE.MeshStandardMaterial({ color: '#efe8dc', roughness: 0.75 });
   const frameMat = new THREE.MeshStandardMaterial({ color: '#1c1916', roughness: 0.45, metalness: 0.1 });
-  const matboardMat = new THREE.MeshStandardMaterial({ color: '#faf8f3', roughness: 0.9 });
   const brass = new THREE.MeshStandardMaterial({ color: '#b8904f', metalness: 0.85, roughness: 0.3 });
   const velvet = new THREE.MeshStandardMaterial({ map: T.velvet(), roughness: 0.85 });
   const woodMat = new THREE.MeshStandardMaterial({ map: T.teak([1, 1]), roughness: 0.5 });
@@ -258,8 +274,9 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
     const maxSide = round ? 1.4 : 2.1; // a plate is smaller than a canvas
     const w = aspect >= 1 ? maxSide : maxSide * aspect;
     const h = aspect >= 1 ? maxSide / aspect : maxSide;
-    const mat = round ? 0 : 0.12;
-    const frame = round ? 0 : 0.07;
+    // each image already shows the painting's real frame (or a bare canvas), so no mat or drawn frame
+    const mat = 0;
+    const frame = 0;
     const fw = w + 2 * (mat + frame);
     const fh = h + 2 * (mat + frame);
 
@@ -292,20 +309,18 @@ export function buildGallery(scene, artworks, textures, artist, { reflections = 
       parts = [disc];
     } else {
       // soft shadow the frame casts on the wall (light comes from above)
-      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.28, fh * 1.22), shadowMat);
-      shadow.position.set(0.02, -0.09, 0.002);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.2, fh * 1.16), shadowMat);
+      shadow.position.set(0.02, -0.08, 0.002);
       shadow.renderOrder = -1;
-      const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, 0.06), frameMat);
-      frameMesh.position.z = 0.03;
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mat, h + 2 * mat), matboardMat);
-      board.position.z = 0.061;
-      const canvasMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h),
-        new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#f4f4f4' })
-      );
-      canvasMesh.position.z = 0.063;
-      group.add(shadow, frameMesh, board, canvasMesh);
-      parts = [frameMesh, board, canvasMesh];
+      // a solid panel: the image on the front, its sides in the colour of the frame's edge
+      const depth = 0.055;
+      const side = new THREE.MeshStandardMaterial({ color: edgeColour(tex.image), roughness: 0.6, metalness: 0.15 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth), side);
+      body.position.z = depth / 2;
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: '#f4f4f4' }));
+      face.position.z = depth + 0.001;
+      group.add(shadow, body, face);
+      parts = [body, face];
     }
 
     // wall label, placed on the wall itself to the visitor's right of the painting

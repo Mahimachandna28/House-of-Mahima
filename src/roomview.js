@@ -21,11 +21,6 @@ const WALLS = [
   ['Clay', '#c79479'],
   ['Charcoal', '#4a4643'],
 ];
-const FRAMES = [
-  ['black', 'Black frame'],
-  ['gold', 'Gold frame'],
-  ['none', 'No frame'],
-];
 
 const plant = (x) => `<g>
   <rect x="${x - 13}" y="-40" width="26" height="40" rx="3" fill="#c9b7a0"/><rect x="${x - 15}" y="-42" width="30" height="5" rx="2" fill="#b7a38a"/>
@@ -92,7 +87,6 @@ export class RoomView {
   constructor() {
     this.room = 'living';
     this.wall = WALLS[0][1];
-    this.frame = 'black';
     this.photo = null;
     this.photoScale = 1.6;
     this.offset = { x: 0, y: 0 };
@@ -144,9 +138,6 @@ export class RoomView {
               ${WALLS.map(([n, c]) => `<button class="rv-swatch" data-wall="${c}" style="--c:${c}" aria-label="${n} wall" title="${n}"></button>`).join('')}
             </div>
             <label class="rv-size" hidden>Size <input type="range" min="0.4" max="4" step="0.05" /></label>
-            <div class="rv-group" role="group" aria-label="Frame">
-              ${FRAMES.map(([k, n]) => `<button class="rv-chip" data-frame="${k}">${n}</button>`).join('')}
-            </div>
           </div>
         </div>
       </div>`;
@@ -169,7 +160,6 @@ export class RoomView {
       })
     );
     el.querySelectorAll('[data-wall]').forEach((b) => b.addEventListener('click', () => ((this.wall = b.dataset.wall), this.render())));
-    el.querySelectorAll('[data-frame]').forEach((b) => b.addEventListener('click', () => ((this.frame = b.dataset.frame), this.render())));
     $('.rv-upload input').addEventListener('change', (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -253,7 +243,6 @@ export class RoomView {
     el.querySelectorAll('[data-room]').forEach((b) => b.setAttribute('aria-pressed', !photo && b.dataset.room === this.room));
     el.querySelector('.rv-upload').classList.toggle('on', photo);
     el.querySelectorAll('[data-wall]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.wall === this.wall));
-    el.querySelectorAll('[data-frame]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.frame === this.frame));
     const { w, h, known } = this.size;
     el.querySelector('.rv-note').textContent = photo
       ? 'Your photo stays on your device. Drag and resize the painting to fit your wall.'
@@ -261,21 +250,17 @@ export class RoomView {
         ? `${this.art.title}, ${this.art.size}, shown at true size`
         : `${this.art.title}, shown at an approximate size`;
 
-    // painting with frame and mat, in centimetres (round works such as plates hang as they are)
+    // the image already shows the painting in its real frame (or as a bare canvas), in centimetres
     const round = this.art.shape === 'round';
-    el.querySelector('.rv-row > .rv-group:last-child').hidden = round;
-    const fr = this.frame === 'none' || round ? 0 : 2.6;
-    const mat = this.frame === 'none' || round ? 0 : Math.max(5, Math.min(w, h) * 0.1);
+    const fr = 0;
+    const mat = 0;
     const W = w + 2 * (fr + mat);
     const H = h + 2 * (fr + mat);
-    const frameFill = this.frame === 'gold' ? 'url(#rv-gold)' : '#1c1916';
     this.artG.setAttribute('aria-label', `${this.art.title} on the wall`);
     this.artG.innerHTML = `
-      <defs><linearGradient id="rv-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c983"/><stop offset=".5" stop-color="#b48a45"/><stop offset="1" stop-color="#d9b56e"/></linearGradient></defs>
       ${round
         ? `<ellipse cx="1.2" cy="${-H / 2 + 2.6}" rx="${W / 2}" ry="${H / 2}" fill="rgba(0,0,0,.32)" filter="url(#rv-shadow)"/>`
         : `<rect x="${-W / 2 + 1.2}" y="${-H + 2.6}" width="${W}" height="${H}" fill="rgba(0,0,0,.32)" filter="url(#rv-shadow)"/>`}
-      ${fr ? `<rect x="${-W / 2}" y="${-H}" width="${W}" height="${H}" fill="${frameFill}"/><rect x="${-W / 2 + fr}" y="${-H + fr}" width="${W - 2 * fr}" height="${H - 2 * fr}" fill="#fbf9f4"/>` : ''}
       <image href="${this.art.image}" x="${-w / 2}" y="${-H + fr + mat}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
     this.dims = { W, H };
     this.place();

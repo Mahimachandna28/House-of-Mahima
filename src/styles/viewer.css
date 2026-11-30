@@ -10,7 +10,7 @@
 .viewer-stage.zoomed { cursor: grab; }
 .viewer-img {
   max-width: calc(100% - 96px); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); user-select: none;
-  box-shadow: 0 30px 80px -20px rgba(31, 27, 23, 0.45), 0 0 0 10px #fff, 0 0 0 16px #1c1916;
+  box-shadow: 0 30px 70px -22px rgba(31, 27, 23, 0.5), 0 6px 14px -6px rgba(31, 27, 23, 0.25);
   transform-origin: center; will-change: transform;
 }
 .viewer-img.smooth { transition: transform 0.45s var(--ease); }

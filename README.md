@@ -11,8 +11,8 @@
 | **Contact** (`contact.html`) | Contact form, email, Instagram, FAQs |
 
 Clicking any artwork, on any page, opens a zoomable detail view, with **See it on your wall**:
-the painting shown at true size in a living room, bedroom, study or entryway (wall colour and
-frame can be changed), or on a photo of the visitor's own wall, which never leaves their device.
+the painting shown at true size in its real frame in a living room, bedroom, study or entryway
+(the wall colour can be changed), or on a photo of the visitor's own wall, which never leaves their device.
 
 The 3D gallery opens on a sandstone facade with the House of Mahima crest. Carved doors swing open
 into a curved hall with a polished floor, mouldings, velvet ropes and benches. The gallery is

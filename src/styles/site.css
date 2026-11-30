@@ -76,7 +76,8 @@ p + p { margin-top: 1em; }
 }
 
 /* ── Framed artwork (used everywhere) ─────────────── */
-.frame { background: #fff; padding: clamp(10px, 1.6vw, 18px); box-shadow: 0 0 0 clamp(5px, 0.7vw, 8px) #1c1916, 0 28px 60px -24px rgba(20, 17, 14, 0.55); }
+/* each painting's image already includes its real frame (or is a bare canvas): no mat, just a shadow on the wall */
+.frame { display: block; background: none; padding: 0; box-shadow: 0 28px 50px -22px rgba(20, 17, 14, 0.55), 0 4px 10px -4px rgba(20, 17, 14, 0.25); }
 .frame img { width: 100%; height: auto; }
 
 /* ── Home hero ────────────────────────────────────── */
@@ -105,7 +106,7 @@ p + p { margin-top: 1em; }
 .works { columns: 3 300px; column-gap: clamp(24px, 3vw, 48px); }
 .work { break-inside: avoid; display: block; width: 100%; text-align: left; margin-bottom: clamp(36px, 4vw, 56px); }
 .work .frame { transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease); }
-.work:hover .frame { transform: translateY(-6px); box-shadow: 0 0 0 7px #1c1916, 0 40px 70px -26px rgba(20, 17, 14, 0.6); }
+.work:hover .frame { transform: translateY(-6px); box-shadow: 0 40px 64px -24px rgba(20, 17, 14, 0.6), 0 6px 14px -6px rgba(20, 17, 14, 0.3); }
 .label { margin-top: 22px; display: grid; gap: 2px; }
 .label strong { font-family: var(--serif); font-weight: 500; font-size: 23px; line-height: 1.15; }
 .label span { font-size: 13.5px; color: var(--ink-soft); }
