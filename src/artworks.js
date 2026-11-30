@@ -131,8 +131,9 @@ export const about = {
   intro:
     'Mahima Chandna is a painter working in acrylic, oil and mixed media. Her canvases hold the quiet moments most people walk past: the light before morning, the smell of first rain, the colour of a festival night.',
   story: [
-    'She began painting as a child, filling notebooks with the colours of the markets and courtyards around her. What started as a habit became a practice, and House of Mahima is the home she built for it.',
-    'Her process is slow and layered. Each piece starts as a memory or a feeling rather than a picture, and is built up over many sittings until the colour feels true.',
+    "Painting has always been my little escape from the world. It's the one place where I feel completely calm, safe and at peace. When I paint, everything else seems to fade away. I don't think about time, expectations or anything happening around me. I simply get lost in colours, textures and the feelings I want to express.",
+    "What started as a way to find comfort slowly became a part of who I am. I began turning my thoughts, emotions, memories and little things that caught my eye into paintings. Every canvas became a piece of me, holding feelings that I sometimes couldn't put into words.",
+    "House of Mahima grew from this very feeling, my love for painting and the little world I found within it. A space where I can be myself, feel everything and turn those feelings into something beautiful.",
   ],
   statement:
     'I paint the feeling of a place more than the place itself. If a painting makes you stop for a moment and remember something of your own, it has done its work.',
