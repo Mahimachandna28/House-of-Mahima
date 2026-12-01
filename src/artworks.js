@@ -162,7 +162,7 @@ export const artist = {
 // Sample text: replace with Mahima's own words.
 export const about = {
   intro:
-    'Mahima Chandna is a painter working in acrylic, oil and mixed media. Her canvases hold the quiet moments most people walk past: the light before morning, the smell of first rain, the colour of a festival night.',
+    'Mahima Chandna is an artist who explores the beauty of expression through acrylic, oil, texture and mandala art. Each artwork reflects a different part of her creative journey, shaped by imagination, patience and a love for creating.',
   story: [
     "Painting has always been my little escape from the world. It's the one place where I feel completely calm, safe and at peace. When I paint, everything else seems to fade away. I don't think about time, expectations or anything happening around me. I simply get lost in colours, textures and the feelings I want to express.",
     "What started as a way to find comfort slowly became a part of who I am. I began turning my thoughts, emotions, memories and little things that caught my eye into paintings. Every canvas became a piece of me, holding feelings that I sometimes couldn't put into words.",
