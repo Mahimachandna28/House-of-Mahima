@@ -301,11 +301,11 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .deck-section { position: relative; }
 .deck-section:not(.is-deck) { padding-block: clamp(64px, 9vw, 128px); }
 .deck-section:not(.is-deck) .deck, .deck-section:not(.is-deck) .deck-foot, .deck-section:not(.is-deck) .deck-lede { display: none; }
-.deck-section.is-deck { height: var(--deck-scroll, 420vh); }
 .deck-section.is-deck #featuredWorks { display: none; }
-.is-deck .deck-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.5vh; padding: clamp(92px, 13vh, 130px) 0 4vh; overflow: hidden; }
+.is-deck .deck-pin { display: grid; grid-template-rows: auto auto auto auto; gap: 2vh; padding: clamp(72px, 9vw, 120px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }
+.is-deck .deck { height: clamp(430px, 62vh, 600px); }
 .is-deck .section-head { margin-bottom: 0; }
-.deck-lede { width: min(1240px, 100% - 2 * max(5vw, 18px)); max-width: none; margin: 0 auto; font-size: 14px; color: #b3a898; }
+.deck-lede { display: none; width: min(1240px, 100% - 2 * max(5vw, 18px)); max-width: none; margin: 0 auto; font-size: 14px; color: #b3a898; }
 .deck { position: relative; perspective: 1800px; perspective-origin: 50% 35%; display: grid; place-items: center; }
 .deck-ring { --card-w: clamp(210px, 17vw, 300px); position: relative; width: var(--card-w); aspect-ratio: 3 / 4.3; transform-style: preserve-3d; transform: rotateX(-5deg); }
 .deck-card {
@@ -327,9 +327,8 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .deck-caption strong { font-family: var(--serif); font-weight: 500; font-size: 20px; color: var(--paper); margin-right: 10px; }
 .deck-dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
 .deck-dots li { width: 7px; height: 7px; border-radius: 50%; background: rgba(217, 185, 160, 0.25); transition: background 0.3s, transform 0.3s; }
-.deck-dots li.is-past { background: rgba(217, 185, 160, 0.55); }
 .deck-dots li.is-front { background: #f0d9bf; transform: scale(1.5); box-shadow: 0 0 10px rgba(240, 217, 191, 0.8); }
-@media (max-width: 600px) { .deck-ring { --card-w: 200px; } .is-deck .deck-pin { padding-top: 84px; } }
+@media (max-width: 600px) { .deck-ring { --card-w: 190px; } .is-deck .deck { height: 420px; } }
 @media (max-height: 820px) { .deck-lede { display: none; } .deck-ring { --card-w: clamp(190px, 15vw, 250px); } }
 
 /* Colours swapped: the collection deck on light brown, the gallery invitation on dark brown */
@@ -338,7 +337,6 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .collection-light .deck-lede, .collection-light .deck-caption { color: #5f5245; }
 .collection-light .deck-caption strong { color: var(--ink); }
 .collection-light .deck-dots li { background: rgba(60, 40, 24, 0.22); }
-.collection-light .deck-dots li.is-past { background: rgba(60, 40, 24, 0.5); }
 .collection-light .deck-dots li.is-front { background: #6b4a30; box-shadow: 0 0 10px rgba(107, 74, 48, 0.5); }
 .collection-light .deck-card { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 30px 50px -24px rgba(60, 36, 16, 0.55); }
 .collection-light .deck-card.is-front { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 0 0 1px rgba(217, 185, 160, 0.15), 0 40px 80px -24px rgba(90, 50, 20, 0.6); }
