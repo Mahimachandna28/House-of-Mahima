@@ -1,31 +1,29 @@
 /*
- * "From the collection" as a ring of paintings.
- * When the section scrolls into view, the paintings burst out of a stacked bundle
- * onto a full circle, then keep travelling slowly around it on their own.
- * Hovering (or touching) the ring pauses it; leaving the section and coming back
- * deals the bundle out again.
+ * "From the collection": the paintings travel in a slow, continuous series
+ * along a wide, gently curved path. Each one enters from the right, rises to
+ * the centre where it is largest, leans and tilts a little as it follows the
+ * curve, and leaves on the left, looping seamlessly through all the works.
+ *
+ * Every card is always fully opaque and sharp; cards are only ever hidden once
+ * they are off the edge of the screen, so nothing faded sits behind the series.
+ * Hover pauses; on touch screens the row can be swiped.
  */
-const SPEED = 10; // degrees per second: one full turn in 36 s
-const SCATTER = 1.7; // seconds for the bundle to scatter onto the circle
+const SPEED = 38; // px per second, slow and calm
+const ENTER = 1.8; // seconds for the series to glide in when the section appears
+const DWELL = 2.8; // phones: seconds each painting rests in the centre before the next glides in
 
-const clamp = (v) => Math.min(1, Math.max(0, v));
-// ease out with a little overshoot, so the cards land with a soft settle
-const easeOutBack = (t) => {
-  const c = 1.25;
-  return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
-};
-const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const easeOut = (t) => 1 - (1 - t) ** 3;
 
 export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
   const N = works.length;
-  const STEP = 360 / N;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   ring.innerHTML = works
     .map(
       (a, i) => `<button class="deck-card" data-i="${i}" tabindex="-1" aria-label="${esc(a.title)}">
         <span class="deck-index">${String(i + 1).padStart(2, '0')}</span>
-        <span class="deck-art${a.shape === 'round' ? ' round' : ''}"><img src="${esc(a.image)}" alt="" loading="lazy" /></span>
+        <span class="deck-art${a.shape === 'round' ? ' round' : ''}"><img src="${esc(a.image)}" alt="" /></span>
         <span class="deck-title">${esc(a.title)}</span>
       </button>`
     )
@@ -33,49 +31,56 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
   dots.innerHTML = works.map(() => '<li></li>').join('');
   const cards = [...ring.children];
   const dotEls = [...dots.children];
+  const stage = ring.parentElement;
 
-  // the size of the circle: wide and shallow, as wide as the page allows
-  let R;
+  // layout, recomputed on resize
+  let W, S, L, half, depth, lift, P, phone, tilt;
   const measure = () => {
-    const w = innerWidth;
-    const rx = w < 700 ? w * 0.9 : Math.min(w * 0.43, 700);
-    R = { x: rx, z: rx * 0.7 };
+    const vw = stage.clientWidth || innerWidth;
+    W = cards[0].offsetWidth || 260;
+    half = vw / 2;
+    phone = vw < 700;
+    tilt = phone ? 0.55 : 1;
+    // spacing between paintings, and a loop long enough that the wrap-around
+    // always happens well off-screen
+    S = Math.max(W * (phone ? 1.12 : 1.3), (vw + 3 * W) / N);
+    L = S * N;
+    depth = phone ? 110 : 300; // how far cards recede towards the edges (px)
+    lift = phone ? 18 : 58; // how far they drop along the curve (px)
+    P = parseFloat(getComputedStyle(stage).perspective) || 1800;
   };
-  measure();
-  addEventListener('resize', measure);
 
-  let spin = 0; // how far the circle has turned (degrees)
-  let scatterT = 0; // 0 = bundled, 1 = fully on the circle
-  let playing = false; // the section is on screen
-  let paused = false; // pointer is over the ring
+  let offset = 0;
+  let enterT = 0; // 0 → 1 while the series glides in
+  let playing = false;
+  let paused = false;
+  let drag = null;
+  let vel = 0; // swipe momentum (px/s)
   let front = -1;
+  let target = 0; // phones: the painting to rest on
+  let dwell = 0;
 
   function render() {
-    for (let i = 0; i < N; i++) {
-      // each card leaves the bundle a beat after the one before
-      const own = clamp((scatterT * SCATTER - i * 0.05) / (SCATTER - (N - 1) * 0.05));
-      const s = own <= 0 ? 0 : easeOutBack(own);
-      const angle = wrap(i * STEP - spin) * Math.min(1, Math.max(0, s));
-      const rad = (angle * Math.PI) / 180;
-      const x = R.x * Math.sin(rad) * s;
-      const z = R.z * (Math.cos(rad) - 1) * Math.min(1, s);
-      // in the bundle each card sits a little higher and askew, like a squared-up deck
-      const k = 1 - Math.min(1, s);
-      const tilt = k * (i - (N - 1) / 2) * 2.4;
-      const lift = k * -i * 3;
-      const turn = Math.sin(rad) * 28 * Math.min(1, s); // cards on the sides turn slightly towards you
-      const c = cards[i];
-      c.style.transform = `translate3d(${x}px, ${lift}px, ${z}px) rotateY(${turn}deg) rotateZ(${tilt}deg)`;
-      const depth = (Math.cos(rad) + 1) / 2; // 1 at the front, 0 at the back
-      c.style.opacity = k > 0.6 ? 1 : 0.08 + 0.92 * depth ** 2;
-      c.style.zIndex = Math.round(depth * 1000) + (N - i);
-    }
-    // the painting nearest the front
+    const glide = (1 - easeOut(enterT)) * half * 1.6; // series starts shifted right and glides into place
     let f = 0;
-    let best = 999;
+    let best = Infinity;
     for (let i = 0; i < N; i++) {
-      const d = Math.abs(wrap(i * STEP - spin));
-      if (d < best) (best = d), (f = i);
+      let x = (((i * S - offset + glide) % L) + L) % L;
+      if (x > L / 2) x -= L;
+      const t = clamp(x / half, -1.5, 1.5); // -1 … 1 across the screen
+      const z = -depth * t * t;
+      const y = lift * t * t;
+      const ry = -t * 22 * tilt; // turn to follow the curve
+      const rz = t * 4.5 * tilt; // gentle roll, like riding the rim of a wheel
+      const s = 1 + 0.09 * Math.max(0, 1 - Math.abs(x) / S); // the centre painting is a touch larger
+      const c = cards[i];
+      // where it lands on screen, to hide it only once it is fully off the edge
+      const screenX = (x * P) / (P - z);
+      const off = Math.abs(screenX) - (W * s) / 2 > half + 30;
+      c.style.visibility = off ? 'hidden' : 'visible';
+      c.style.transform = `translate3d(${x}px, ${y}px, ${z}px) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s})`;
+      c.style.zIndex = String(1000 - Math.round(Math.abs(x)));
+      if (Math.abs(x) < best) (best = Math.abs(x)), (f = i);
     }
     if (f !== front) {
       front = f;
@@ -84,9 +89,8 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
         c.tabIndex = i === f ? 0 : -1;
       });
       dotEls.forEach((d, i) => (d.className = i === f ? 'is-front' : ''));
-      const a = works[f];
-      caption.innerHTML = `<strong>${esc(a.title)}</strong><span>Click to view</span>`;
-      dots.setAttribute('aria-label', `Painting ${f + 1} of ${N}: ${a.title}`);
+      caption.innerHTML = `<strong>${esc(works[f].title)}</strong><span>Click to view</span>`;
+      dots.setAttribute('aria-label', `Painting ${f + 1} of ${N}: ${works[f].title}`);
     }
   }
 
@@ -95,8 +99,17 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
   function tick(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (scatterT < 1) scatterT = Math.min(1, scatterT + dt / SCATTER);
-    if (!paused) spin = (spin + SPEED * dt * (scatterT < 1 ? scatterT : 1)) % 360;
+    if (enterT < 1) enterT = Math.min(1, enterT + dt / ENTER);
+    if (!drag) {
+      if (phone) {
+        // phones: glide to a painting, rest it in the centre, then glide on to the next
+        if (!paused && (dwell += dt) > DWELL) (dwell = 0), (target += S);
+        offset += (target - offset) * (1 - Math.exp(-dt * 3.2));
+      } else if (Math.abs(vel) > 2) {
+        offset += vel * dt;
+        vel *= Math.exp(-dt * 3);
+      } else if (!paused) offset += SPEED * dt;
+    }
     render();
     raf = playing ? requestAnimationFrame(tick) : 0;
   }
@@ -106,40 +119,76 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
     raf = requestAnimationFrame(tick);
   };
 
-  // scatter when the section comes into view; bundle back up once it's fully out of view
-  const io = new IntersectionObserver(
+  measure();
+  render();
+  addEventListener('resize', () => (measure(), render()));
+
+  // glide in when the section comes into view; run only while it is visible
+  new IntersectionObserver(
     ([e]) => {
-      if (e.isIntersecting && e.intersectionRatio >= 0.3) {
+      if (e.isIntersecting) {
         playing = true;
         start();
-      } else if (!e.isIntersecting) {
+      } else {
         playing = false;
-        scatterT = 0;
-        spin = 0;
+        enterT = 0; // glide in again next time
         render();
       }
     },
-    { threshold: [0, 0.3] }
-  );
-  io.observe(section);
+    { threshold: 0 }
+  ).observe(section);
   document.addEventListener('visibilitychange', () => {
+    const r = section.getBoundingClientRect();
     if (document.hidden) playing = false;
-    else if (section.getBoundingClientRect().top < innerHeight) {
+    else if (r.top < innerHeight && r.bottom > 0) {
       playing = true;
       start();
     }
   });
 
-  // pause while the pointer is over the circle (or a finger is on it)
-  const deck = ring.parentElement;
-  deck.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (paused = true));
-  deck.addEventListener('pointerleave', () => (paused = false));
-  deck.addEventListener('touchstart', () => (paused = true), { passive: true });
-  deck.addEventListener('touchend', () => setTimeout(() => (paused = false), 1500), { passive: true });
+  // hover pauses (mouse); touch screens swipe the series
+  stage.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (paused = true));
+  stage.addEventListener('pointerleave', () => (paused = false));
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    drag = { last: e.clientX, t: performance.now(), moved: 0, id: e.pointerId };
+    vel = 0;
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.last;
+    const now = performance.now();
+    drag.moved += Math.abs(dx);
+    offset -= dx;
+    vel = (-dx / Math.max(1, now - drag.t)) * 1000;
+    drag.last = e.clientX;
+    drag.t = now;
+  });
+  const end = () => {
+    if (!drag) return;
+    stage.dataset.dragged = drag.moved > 8 ? '1' : '';
+    drag = null;
+    vel = clamp(vel, -1600, 1600);
+    // phones: settle on the painting the swipe was heading for
+    target = Math.round((offset + vel * 0.18) / S) * S;
+    dwell = 0;
+    if (phone) vel = 0;
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
 
-  render();
+  // keyboard: arrows step through the series
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') (vel = 0), (offset += S), (target += S);
+    else if (e.key === 'ArrowLeft') (vel = 0), (offset -= S), (target -= S);
+    else return;
+    e.preventDefault();
+    render();
+    cards[front].focus({ preventScroll: true });
+  });
 
   ring.addEventListener('click', (e) => {
+    if (stage.dataset.dragged) return void (stage.dataset.dragged = '');
     const c = e.target.closest('[data-i]');
     if (c) onOpen(+c.dataset.i);
   });

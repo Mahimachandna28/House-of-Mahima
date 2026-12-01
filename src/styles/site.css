@@ -297,39 +297,44 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   .hero-bg, .hero-photo { animation: none; }
 }
 
-/* ── From the collection: a deck dealt onto a turning arc ───────────── */
+/* ── From the collection: a wide, slowly revolving series of paintings ───────────── */
 .deck-section { position: relative; }
 .deck-section:not(.is-deck) { padding-block: clamp(64px, 9vw, 128px); }
 .deck-section:not(.is-deck) .deck, .deck-section:not(.is-deck) .deck-foot, .deck-section:not(.is-deck) .deck-lede { display: none; }
 .deck-section.is-deck #featuredWorks { display: none; }
-.is-deck .deck-pin { display: grid; grid-template-rows: auto auto auto auto; gap: 2vh; padding: clamp(72px, 9vw, 120px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }
-.is-deck .deck { height: clamp(430px, 62vh, 600px); }
-.is-deck .section-head { margin-bottom: 0; }
-.deck-lede { display: none; width: min(1240px, 100% - 2 * max(5vw, 18px)); max-width: none; margin: 0 auto; font-size: 14px; color: #b3a898; }
-.deck { position: relative; perspective: 1800px; perspective-origin: 50% 35%; display: grid; place-items: center; }
-.deck-ring { --card-w: clamp(210px, 17vw, 300px); position: relative; width: var(--card-w); aspect-ratio: 3 / 4.3; transform-style: preserve-3d; transform: rotateX(-5deg); }
+.is-deck .deck-pin { display: grid; gap: clamp(12px, 2vh, 24px); padding: clamp(72px, 9vw, 120px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }
+/* heading lines up with the wide carousel */
+.deck-section .section-head { width: min(94vw, 100% - 32px); margin-bottom: 0; }
+.deck-lede { display: none; }
+.deck { position: relative; width: 94vw; margin: 0 auto; height: clamp(470px, 64vh, 640px); perspective: 1800px; perspective-origin: 50% 40%; touch-action: pan-y; outline: none; }
+.deck-ring { --card-w: clamp(240px, 19vw, 340px); position: absolute; left: 50%; top: 47%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-4deg); }
 .deck-card {
-  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px;
-  padding: calc(var(--card-w) * 0.075); border-radius: 16px; text-align: left; cursor: pointer;
-  background: radial-gradient(120% 70% at 100% 0%, rgba(217, 185, 160, 0.16), transparent 60%), linear-gradient(165deg, #3b3027, #1e1915);
-  border: 1px solid rgba(217, 185, 160, 0.2);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 30px 60px -24px rgba(0, 0, 0, 0.85);
-  backface-visibility: hidden; will-change: transform, opacity; transition: border-color 0.4s, box-shadow 0.4s;
+  position: absolute; left: calc(var(--card-w) / -2); top: calc(var(--card-w) * -0.7); width: var(--card-w); height: calc(var(--card-w) * 1.4);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: calc(var(--card-w) * 0.07);
+  border-radius: 14px; text-align: left; cursor: pointer;
+  background: radial-gradient(120% 70% at 100% 0%, rgba(217, 185, 160, 0.14), transparent 60%), linear-gradient(165deg, #3b3027, #1e1915);
+  border: 1px solid rgba(217, 185, 160, 0.22);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 28px 50px -26px rgba(60, 36, 16, 0.6);
+  backface-visibility: hidden; will-change: transform; transition: border-color 0.5s, box-shadow 0.5s;
 }
-.deck-card.is-front { border-color: rgba(217, 185, 160, 0.65); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 0 0 1px rgba(217, 185, 160, 0.15), 0 40px 90px -20px rgba(217, 160, 100, 0.42); }
-.deck-index { font-family: var(--serif); font-size: calc(var(--card-w) * 0.08); line-height: 1; color: #d9b9a0; }
+.deck-card.is-front { border-color: rgba(217, 185, 160, 0.6); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 44px 80px -28px rgba(90, 50, 20, 0.65); }
+.deck-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.deck-index { font-family: var(--serif); font-size: calc(var(--card-w) * 0.07); line-height: 1; color: #d9b9a0; }
 .deck-art { display: grid; place-items: center; min-height: 0; }
-.deck-art img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.8); }
+.deck-art img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.8); }
 .deck-art.round img { box-shadow: none; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.6)); }
-.deck-title { font-family: var(--serif); font-size: calc(var(--card-w) * 0.085); line-height: 1.15; color: var(--paper); }
+.deck-title { font-family: var(--serif); font-size: calc(var(--card-w) * 0.08); line-height: 1.15; color: var(--paper); }
 .deck-foot { display: grid; justify-items: center; gap: 12px; }
-.deck-caption { min-height: 1.5em; font-size: 14px; color: #b3a898; text-align: center; }
-.deck-caption strong { font-family: var(--serif); font-weight: 500; font-size: 20px; color: var(--paper); margin-right: 10px; }
+.deck-caption { min-height: 1.5em; font-size: 14px; text-align: center; }
+.deck-caption strong { font-family: var(--serif); font-weight: 500; font-size: 20px; margin-right: 10px; }
 .deck-dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
-.deck-dots li { width: 7px; height: 7px; border-radius: 50%; background: rgba(217, 185, 160, 0.25); transition: background 0.3s, transform 0.3s; }
-.deck-dots li.is-front { background: #f0d9bf; transform: scale(1.5); box-shadow: 0 0 10px rgba(240, 217, 191, 0.8); }
-@media (max-width: 600px) { .deck-ring { --card-w: 190px; } .is-deck .deck { height: 420px; } }
-@media (max-height: 820px) { .deck-lede { display: none; } .deck-ring { --card-w: clamp(190px, 15vw, 250px); } }
+.deck-dots li { width: 7px; height: 7px; border-radius: 50%; transition: background 0.3s, transform 0.3s; }
+.deck-dots li.is-front { transform: scale(1.5); }
+@media (max-width: 700px) {
+  .deck { width: 100vw; height: 470px; }
+  .deck-ring { --card-w: min(60vw, 240px); }
+}
+@media (max-height: 760px) and (min-width: 701px) { .deck-ring { --card-w: clamp(220px, 16vw, 280px); } .deck { height: 440px; } }
 
 /* Colours swapped: the collection deck on light brown, the gallery invitation on dark brown */
 .collection-light { background: #e3d3bd; color: var(--ink); }
