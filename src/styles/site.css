@@ -284,3 +284,12 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   .hero-bg { background-position: 55% 40%; filter: blur(5px); }
   .hero::after { background: linear-gradient(0deg, rgba(20, 17, 14, 0.88) 0%, rgba(20, 17, 14, 0.6) 60%, rgba(20, 17, 14, 0.45) 100%); }
 }
+
+/* light brown sections: the shop's original paintings and the gallery invitation on the home page */
+.light-brown { background: #e3d3bd; }
+.light-brown .muted, .light-brown .label span { color: #5f5245; }
+.light-brown .eyebrow { color: #8a4a35; }
+.invite .how b { color: #9a6a45; }
+.invite .btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.invite .btn-solid:hover { background: var(--accent); border-color: var(--accent); }
+.invite .exhibit-shot { box-shadow: 0 34px 70px -30px rgba(40, 26, 14, 0.6); }

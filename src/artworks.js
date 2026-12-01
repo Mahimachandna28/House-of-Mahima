@@ -173,16 +173,6 @@ export const about = {
 };
 
 // ── Shop page ────────────────────────────────────────────────
-// Sample prices: set your own.
-export const prints = {
-  note: 'Giclée prints on 310gsm archival cotton paper, signed by the artist. Unframed, shipped flat or rolled in a tube.',
-  sizes: [
-    { size: 'A4', dims: '21 × 30 cm', price: '₹1,800' },
-    { size: 'A3', dims: '30 × 42 cm', price: '₹2,800' },
-    { size: 'A2', dims: '42 × 59 cm', price: '₹4,200' },
-  ],
-};
-
 export const commissions = {
   from: '₹15,000',
   intro:

@@ -19,7 +19,6 @@
           <p class="lede">Original works, signed prints, and paintings made to order. Every piece ships carefully packed, insured, and signed by Mahima.</p>
           <nav class="jump" aria-label="On this page">
             <a href="#originals">Originals</a>
-            <a href="#prints">Prints</a>
             <a href="#commissions">Commissions</a>
             <a href="#enquire">Enquire</a>
           </nav>
@@ -27,7 +26,7 @@
       </section>
 
       <!-- Originals -->
-      <section class="band white" id="originals">
+      <section class="band light-brown" id="originals">
         <div class="wrap">
           <div class="section-head reveal">
             <div>
@@ -43,22 +42,6 @@
             <p class="muted small" style="margin-bottom: 26px">These have found homes. Prints may be available, so just ask.</p>
             <div class="sold-row" id="soldGrid"></div>
           </div>
-        </div>
-      </section>
-
-      <!-- Prints -->
-      <section class="band" id="prints">
-        <div class="wrap split" style="align-items: start">
-          <div class="reveal">
-            <p class="eyebrow">Signed prints</p>
-            <h2>Fine art <em>prints</em></h2>
-            <p class="muted" data-print-note></p>
-            <div class="actions"><a class="btn btn-solid" href="#enquire" data-enquire="print">Order a print</a></div>
-          </div>
-          <table class="price-table reveal">
-            <thead><tr><th>Size</th><th>Dimensions</th><th>Price</th></tr></thead>
-            <tbody id="printRows"></tbody>
-          </table>
         </div>
       </section>
 
@@ -101,8 +84,6 @@
               </select>
             </div>
             <div class="field full" data-show="original print"><label for="e-work">Artwork</label><select id="e-work" name="artwork"></select></div>
-            <div class="field" data-show="print"><label for="e-size">Print size</label><select id="e-size" name="print_size"></select></div>
-            <div class="field" data-show="print"><label for="e-qty">Quantity</label><input id="e-qty" name="quantity" type="number" min="1" value="1" /></div>
             <div class="field" data-show="commission"><label for="e-csize">Approximate size</label><input id="e-csize" name="size" placeholder="e.g. 60 × 90 cm, or 'for a large wall'" /></div>
             <div class="field" data-show="commission">
               <label for="e-budget">Budget</label>

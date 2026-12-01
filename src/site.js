@@ -4,7 +4,7 @@ import './styles/base.css';
 import './styles/viewer.css';
 import './styles/site.css';
 
-import { artworks, artist, about, prints, commissions, faqs } from './artworks.js';
+import { artworks, artist, about, commissions, faqs } from './artworks.js';
 import { Viewer } from './viewer.js';
 import { setupForm } from './forms.js';
 import { crestSVG } from './crest.js';
@@ -164,10 +164,6 @@ if (page === 'shop') {
     if (b) view(sold[+b.dataset.i], sold);
   });
 
-  $('[data-print-note]').textContent = prints.note;
-  $('#printRows').innerHTML = prints.sizes
-    .map((p) => `<tr><td>${esc(p.size)}</td><td class="dims">${esc(p.dims)}</td><td>${esc(p.price)}</td></tr>`)
-    .join('');
   $('#steps').innerHTML = commissions.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('');
 
   // enquiry form options
@@ -179,7 +175,6 @@ if (page === 'shop') {
     sel.innerHTML = form.interest.value === 'original' ? workOpts(available) : workOpts(artworks);
     if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
   };
-  form.print_size.innerHTML = prints.sizes.map((p) => `<option value="${esc(p.size)}">${esc(p.size)} · ${esc(p.dims)} · ${esc(p.price)}</option>`).join('');
   const syncFields = () => {
     const v = form.interest.value;
     $$('[data-show]', form).forEach((f) => (f.hidden = !f.dataset.show.split(' ').includes(v)));
