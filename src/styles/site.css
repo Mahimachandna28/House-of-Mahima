@@ -331,3 +331,17 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .deck-dots li.is-front { background: #f0d9bf; transform: scale(1.5); box-shadow: 0 0 10px rgba(240, 217, 191, 0.8); }
 @media (max-width: 600px) { .deck-ring { --card-w: 200px; } .is-deck .deck-pin { padding-top: 84px; } }
 @media (max-height: 820px) { .deck-lede { display: none; } .deck-ring { --card-w: clamp(190px, 15vw, 250px); } }
+
+/* Colours swapped: the collection deck on light brown, the gallery invitation on dark brown */
+.collection-light { background: #e3d3bd; color: var(--ink); }
+.collection-light .eyebrow { color: #8a4a35; }
+.collection-light .deck-lede, .collection-light .deck-caption { color: #5f5245; }
+.collection-light .deck-caption strong { color: var(--ink); }
+.collection-light .deck-dots li { background: rgba(60, 40, 24, 0.22); }
+.collection-light .deck-dots li.is-past { background: rgba(60, 40, 24, 0.5); }
+.collection-light .deck-dots li.is-front { background: #6b4a30; box-shadow: 0 0 10px rgba(107, 74, 48, 0.5); }
+.collection-light .deck-card { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 30px 50px -24px rgba(60, 36, 16, 0.55); }
+.collection-light .deck-card.is-front { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 0 0 1px rgba(217, 185, 160, 0.15), 0 40px 80px -24px rgba(90, 50, 20, 0.6); }
+.collection-light .label span { color: #5f5245; }
+.invite-dark { background: radial-gradient(ellipse 70% 60% at 50% 30%, #3a322a 0%, #1d1915 60%, var(--night) 100%); }
+.invite-dark .eyebrow { color: #d9b9a0; }
