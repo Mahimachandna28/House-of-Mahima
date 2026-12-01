@@ -272,3 +272,15 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .collection .text-link:hover { color: #d9b9a0; }
 .collection .frame, .collection .work:hover .frame { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), 0 6px 14px -6px rgba(0, 0, 0, 0.5); }
 .collection .frame.round { box-shadow: none; filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.6)); }
+
+/* Home hero: Mahima at work, softly blurred behind the title */
+.hero { isolation: isolate; }
+.hero-bg { position: absolute; inset: -40px; z-index: -1; background: url('/images/hero-studio.jpg') 70% 30% / cover no-repeat; filter: blur(7px) saturate(0.95); transform: scale(1.04); }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 17, 14, 0.86) 0%, rgba(20, 17, 14, 0.62) 50%, rgba(20, 17, 14, 0.4) 100%), linear-gradient(0deg, rgba(20, 17, 14, 0.55), transparent 40%); }
+.hero-grid { grid-template-columns: minmax(0, 1fr); max-width: 1240px; }
+.hero-grid > div { max-width: 640px; }
+@media (max-width: 760px) {
+  .hero { min-height: 92svh; align-items: end; padding-bottom: 56px; }
+  .hero-bg { background-position: 55% 40%; filter: blur(5px); }
+  .hero::after { background: linear-gradient(0deg, rgba(20, 17, 14, 0.88) 0%, rgba(20, 17, 14, 0.6) 60%, rgba(20, 17, 14, 0.45) 100%); }
+}

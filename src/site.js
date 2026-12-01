@@ -92,26 +92,6 @@ function goEnquire(interest, title) {
 if (page === 'home') {
   const featured = artworks.filter((a) => a.featured);
 
-  // hero: featured works crossfading under a spotlight
-  const stack = $('#heroStack');
-  const caption = $('#heroCaption');
-  stack.innerHTML = featured
-    .map((a, i) => `<button class="frame${a.shape === 'round' ? ' round' : ''}${i ? '' : ' show'}" data-i="${i}" aria-label="View ${esc(a.title)}"><img src="${esc(a.image)}" alt="" /></button>`)
-    .join('');
-  let h = 0;
-  const showHero = (i) => {
-    $$('.frame', stack).forEach((f, k) => f.classList.toggle('show', k === i));
-    const a = featured[i];
-    caption.innerHTML = `<strong>${esc(a.title)}</strong>${details(a, 'year', 'medium')}`;
-  };
-  showHero(0);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => !viewer.isOpen && document.visibilityState === 'visible' && showHero((h = (h + 1) % featured.length)), 5200);
-  stack.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-i]');
-    if (b) view(featured[+b.dataset.i], featured);
-  });
-
   // selected works
   $('#featuredWorks').innerHTML = featured
     .map(
