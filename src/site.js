@@ -8,6 +8,7 @@ import { artworks, artist, about, commissions, faqs } from './artworks.js';
 import { Viewer } from './viewer.js';
 import { setupForm } from './forms.js';
 import { crestSVG } from './crest.js';
+import { setupDeck } from './deck.js';
 
 document.documentElement.classList.remove('no-js');
 const $ = (s, el = document) => el.querySelector(s);
@@ -105,6 +106,19 @@ if (page === 'home') {
     const b = e.target.closest('[data-i]');
     if (b) view(featured[+b.dataset.i], featured);
   });
+
+  // the whole collection as a deck that deals out and turns as you scroll
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('#works').classList.add('is-deck');
+    setupDeck({
+      section: $('#works'),
+      ring: $('#deckRing'),
+      dots: $('#deckDots'),
+      caption: $('#deckCaption'),
+      works: artworks,
+      onOpen: (i) => view(artworks[i], artworks),
+    });
+  }
 
   // commission teaser image
   // a large painting shown in a living room: the best picture of what a commission becomes

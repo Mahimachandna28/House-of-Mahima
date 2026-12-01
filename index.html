@@ -43,16 +43,23 @@
       </section>
 
       <!-- Selected works -->
-      <section class="band collection" id="works">
-        <div class="wrap">
-          <div class="section-head reveal">
+      <section class="collection deck-section" id="works">
+        <div class="deck-pin">
+          <div class="wrap section-head">
             <div>
               <p class="eyebrow">Selected works</p>
               <h2>From the <em>collection</em></h2>
             </div>
             <a class="text-link" href="shop.html">See what's available →</a>
           </div>
-          <div class="works" id="featuredWorks"></div>
+          <p class="deck-lede">Scroll to turn through the collection</p>
+          <div class="deck" aria-live="polite"><div class="deck-ring" id="deckRing"></div></div>
+          <div class="deck-foot">
+            <p class="deck-caption" id="deckCaption"></p>
+            <ol class="deck-dots" id="deckDots"></ol>
+          </div>
+          <!-- shown instead of the deck when motion is reduced -->
+          <div class="wrap"><div class="works" id="featuredWorks"></div></div>
         </div>
       </section>
 

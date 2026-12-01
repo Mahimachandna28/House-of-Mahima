@@ -296,3 +296,38 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .hero-bg, .hero-photo { animation: none; }
 }
+
+/* ── From the collection: a deck dealt onto a turning arc ───────────── */
+.deck-section { position: relative; }
+.deck-section:not(.is-deck) { padding-block: clamp(64px, 9vw, 128px); }
+.deck-section:not(.is-deck) .deck, .deck-section:not(.is-deck) .deck-foot, .deck-section:not(.is-deck) .deck-lede { display: none; }
+.deck-section.is-deck { height: var(--deck-scroll, 420vh); }
+.deck-section.is-deck #featuredWorks { display: none; }
+.is-deck .deck-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.5vh; padding: clamp(92px, 13vh, 130px) 0 4vh; overflow: hidden; }
+.is-deck .section-head { margin-bottom: 0; }
+.deck-lede { width: min(1240px, 100% - 2 * max(5vw, 18px)); max-width: none; margin: 0 auto; font-size: 14px; color: #b3a898; }
+.deck { position: relative; perspective: 1800px; perspective-origin: 50% 35%; display: grid; place-items: center; }
+.deck-ring { --card-w: clamp(210px, 17vw, 300px); position: relative; width: var(--card-w); aspect-ratio: 3 / 4.3; transform-style: preserve-3d; transform: rotateX(-5deg); }
+.deck-card {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px;
+  padding: calc(var(--card-w) * 0.075); border-radius: 16px; text-align: left; cursor: pointer;
+  background: radial-gradient(120% 70% at 100% 0%, rgba(217, 185, 160, 0.16), transparent 60%), linear-gradient(165deg, #3b3027, #1e1915);
+  border: 1px solid rgba(217, 185, 160, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  backface-visibility: hidden; will-change: transform, opacity; transition: border-color 0.4s, box-shadow 0.4s;
+}
+.deck-card.is-front { border-color: rgba(217, 185, 160, 0.65); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 0 0 1px rgba(217, 185, 160, 0.15), 0 40px 90px -20px rgba(217, 160, 100, 0.42); }
+.deck-index { font-family: var(--serif); font-size: calc(var(--card-w) * 0.08); line-height: 1; color: #d9b9a0; }
+.deck-art { display: grid; place-items: center; min-height: 0; }
+.deck-art img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.8); }
+.deck-art.round img { box-shadow: none; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.6)); }
+.deck-title { font-family: var(--serif); font-size: calc(var(--card-w) * 0.085); line-height: 1.15; color: var(--paper); }
+.deck-foot { display: grid; justify-items: center; gap: 12px; }
+.deck-caption { min-height: 1.5em; font-size: 14px; color: #b3a898; text-align: center; }
+.deck-caption strong { font-family: var(--serif); font-weight: 500; font-size: 20px; color: var(--paper); margin-right: 10px; }
+.deck-dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.deck-dots li { width: 7px; height: 7px; border-radius: 50%; background: rgba(217, 185, 160, 0.25); transition: background 0.3s, transform 0.3s; }
+.deck-dots li.is-past { background: rgba(217, 185, 160, 0.55); }
+.deck-dots li.is-front { background: #f0d9bf; transform: scale(1.5); box-shadow: 0 0 10px rgba(240, 217, 191, 0.8); }
+@media (max-width: 600px) { .deck-ring { --card-w: 200px; } .is-deck .deck-pin { padding-top: 84px; } }
+@media (max-height: 820px) { .deck-lede { display: none; } .deck-ring { --card-w: clamp(190px, 15vw, 250px); } }
