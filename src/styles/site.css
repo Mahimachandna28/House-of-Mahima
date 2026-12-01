@@ -263,3 +263,12 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 /* commission teaser: a room photograph rather than a framed painting */
 .frame.room-photo { padding: 0; box-shadow: 0 30px 70px -26px rgba(20, 17, 14, 0.55); border-radius: 4px; overflow: hidden; max-width: 520px; }
 .frame.room-photo img { display: block; }
+
+/* "From the collection" on the home page: the same warm brown as the hero */
+.collection { background: radial-gradient(ellipse 70% 60% at 50% 30%, #3a322a 0%, #1d1915 60%, var(--night) 100%); color: var(--paper); }
+.collection .eyebrow { color: #d9b9a0; }
+.collection .label strong { color: var(--paper); }
+.collection .label span { color: #b3a898; }
+.collection .text-link:hover { color: #d9b9a0; }
+.collection .frame, .collection .work:hover .frame { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.75), 0 6px 14px -6px rgba(0, 0, 0, 0.5); }
+.collection .frame.round { box-shadow: none; filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.6)); }
