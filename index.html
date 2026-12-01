@@ -9,6 +9,13 @@
     <meta property="og:description" content="Original paintings about colour, memory and quiet moments." />
     <meta name="theme-color" content="#14110e" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <!-- cover the page in cream until the opening animation takes over (no flash of the page first) -->
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('splash-pending');
+    </script>
+    <style>
+      .splash-pending body::before { content: ''; position: fixed; inset: 0; z-index: 199; background: #f7f1e8; }
+    </style>
   </head>
   <body data-page="home" class="on-dark">
     <!-- partial:header -->

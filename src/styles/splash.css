@@ -1,0 +1,22 @@
+/* Home page opening: name on cream, then a curtain of curved bands sweeps up */
+.splash-on, .splash-on body { overflow: hidden; }
+.splash { position: fixed; inset: 0; z-index: 200; overflow: hidden; cursor: pointer; }
+.splash-sheet { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.splash-sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.splash-name {
+  position: absolute; left: 0; right: 0; top: 0; height: 100vh; height: 100svh; margin: 0; max-width: none;
+  display: grid; place-items: center; padding: 0 6vw; text-align: center;
+  font-family: 'Pinyon Script', 'Snell Roundhand', cursive; font-size: clamp(54px, 10vw, 148px); line-height: 1.1; color: #8c3b2a;
+  animation: splash-name 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.splash-name .in { display: block; }
+.splash-name .in span { font-size: 0.82em; }
+.hero-intro h1 .word { display: inline-block; white-space: nowrap; }
+@keyframes splash-name { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* the hero heading writes itself in, letter by letter, then the text and buttons follow */
+.hero-intro h1 .ch { display: inline-block; opacity: 0; transform: translateY(0.28em) rotate(4deg); filter: blur(8px); }
+.hero-intro.hero-in h1 .ch { opacity: 1; transform: none; filter: none; transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease; transition-delay: var(--d); }
+.hero-intro .lede, .hero-intro .actions { opacity: 0; transform: translateY(16px); }
+.hero-intro.hero-in .lede, .hero-intro.hero-in .actions { opacity: 1; transform: none; transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--after-title, 0.8s); }
+.hero-intro.hero-in .actions { transition-delay: calc(var(--after-title, 0.8s) + 0.2s); }

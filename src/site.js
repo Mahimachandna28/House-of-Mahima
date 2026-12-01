@@ -9,6 +9,7 @@ import { Viewer } from './viewer.js';
 import { setupForm } from './forms.js';
 import { crestSVG } from './crest.js';
 import { setupDeck } from './deck.js';
+import { playSplash } from './splash.js';
 
 document.documentElement.classList.remove('no-js');
 const $ = (s, el = document) => el.querySelector(s);
@@ -91,6 +92,7 @@ function goEnquire(interest, title) {
 
 // ── HOME ────────────────────────────────────────────────────
 if (page === 'home') {
+  playSplash();
   const featured = artworks.filter((a) => a.featured);
 
   // selected works
