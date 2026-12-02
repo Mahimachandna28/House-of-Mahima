@@ -10,7 +10,7 @@
  */
 const SPEED = 54; // px per second, calm but lively
 const ENTER = 1.8; // seconds for the series to glide in when the section appears
-const DWELL = 2.2; // phones: seconds each painting rests in the centre before the next glides in
+const DWELL = 2; // phones: seconds each painting rests still in the centre before the next glides in
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const easeOut = (t) => 1 - (1 - t) ** 3;
@@ -103,7 +103,8 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
     if (!drag) {
       if (phone) {
         // phones: glide to a painting, rest it in the centre, then glide on to the next
-        if (!paused && (dwell += dt) > DWELL) (dwell = 0), (target += S);
+        // the rest timer starts only once the painting has settled in the centre
+        if (!paused && Math.abs(target - offset) < 2 && (dwell += dt) > DWELL) (dwell = 0), (target += S);
         offset += (target - offset) * (1 - Math.exp(-dt * 4));
       } else if (Math.abs(vel) > 2) {
         offset += vel * dt;
