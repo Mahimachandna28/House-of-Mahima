@@ -42,6 +42,16 @@ html, body { height: 100%; overflow: hidden; background: var(--night); overscrol
 .topbar.show, .hud.show { opacity: 1; pointer-events: auto; transform: none; }
 .brand { font-family: var(--serif); font-size: 24px; text-decoration: none; color: var(--ink); }
 .brand em { font-style: italic; color: var(--ink-soft); }
+/* inside the gallery: a sign back to the home page, in place of the name */
+.back-home {
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  padding: 10px 18px; border-radius: 999px; font-size: 14px; color: var(--ink);
+  background: rgba(251, 249, 244, 0.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background 0.25s, color 0.25s;
+}
+.back-home span[aria-hidden] { transition: transform 0.25s var(--ease); }
+.back-home:hover, .back-home:focus-visible { background: var(--ink); color: var(--paper); }
+.back-home:hover span[aria-hidden] { transform: translateX(-3px); }
 .topbar nav { display: flex; gap: 4px; background: rgba(251, 249, 244, 0.75); backdrop-filter: blur(10px); border-radius: 999px; padding: 4px; }
 .topbar nav button, .topbar nav a { text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--ink-soft); transition: background 0.25s, color 0.25s; }
 .topbar nav button:hover, .topbar nav a:hover { background: var(--ink); color: var(--paper); }
@@ -94,6 +104,8 @@ html, body { height: 100%; overflow: hidden; background: var(--night); overscrol
   .hint.faded { visibility: hidden; transition: opacity 1s, visibility 0s 1s; }
   .tour { margin: 0 auto; }
   .brand { font-size: 20px; }
+  .back-home { padding: 8px 12px; font-size: 12.5px; gap: 6px; }
+  .back-home .bh-long { display: none; }
   .topbar nav button, .topbar nav a { padding: 7px 9px; font-size: 12px; }
   .topbar nav [data-home], .topbar nav a[href="about.html"] { display: none; }
 }
