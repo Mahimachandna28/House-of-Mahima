@@ -307,6 +307,9 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .deck-section .section-head { width: min(94vw, 100% - 32px); margin-bottom: 0; }
 .deck-lede { display: none; }
 .deck { position: relative; width: 94vw; margin: 0 auto; height: clamp(470px, 64vh, 640px); perspective: 1800px; perspective-origin: 50% 40%; touch-action: pan-y; outline: none; }
+.deck { cursor: grab; user-select: none; -webkit-user-select: none; }
+.deck.is-dragging, .deck.is-dragging .deck-card { cursor: grabbing; }
+.deck img { -webkit-user-drag: none; }
 .deck-ring { --card-w: clamp(240px, 19vw, 340px); position: absolute; left: 50%; top: 47%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-4deg); }
 .deck-card {
   position: absolute; left: calc(var(--card-w) / -2); top: calc(var(--card-w) * -0.7); width: var(--card-w); height: calc(var(--card-w) * 1.4);

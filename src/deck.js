@@ -147,11 +147,19 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
     }
   });
 
-  // hover pauses (mouse); touch screens swipe the series
-  stage.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (paused = true));
+  // the cursor resting on a painting stops the series; leaving it lets it carry on
+  ring.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'mouse' && e.target.closest('.deck-card')) paused = true;
+  });
+  ring.addEventListener('pointerout', (e) => {
+    if (e.pointerType === 'mouse' && !e.relatedTarget?.closest?.('.deck-card')) paused = false;
+  });
   stage.addEventListener('pointerleave', () => (paused = false));
+
+  // swipe: drag with a finger or the mouse; the series keeps moving afterwards
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
   stage.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     drag = { last: e.clientX, t: performance.now(), moved: 0, id: e.pointerId };
     vel = 0;
   });
@@ -160,6 +168,11 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
     const dx = e.clientX - drag.last;
     const now = performance.now();
     drag.moved += Math.abs(dx);
+    if (drag.moved > 8 && !drag.captured) {
+      drag.captured = true;
+      stage.setPointerCapture?.(e.pointerId);
+      stage.classList.add('is-dragging');
+    }
     offset -= dx;
     vel = (-dx / Math.max(1, now - drag.t)) * 1000;
     drag.last = e.clientX;
@@ -168,6 +181,8 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
   const end = () => {
     if (!drag) return;
     stage.dataset.dragged = drag.moved > 8 ? '1' : '';
+    stage.classList.remove('is-dragging');
+    if (performance.now() - drag.t > 120) vel = 0; // held still before letting go: no fling
     drag = null;
     vel = clamp(vel, -1600, 1600);
     // phones: settle on the painting the swipe was heading for
@@ -177,6 +192,20 @@ export function setupDeck({ section, ring, dots, caption, works, onOpen }) {
   };
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
+
+  // trackpad: a sideways two-finger swipe moves the series too
+  stage.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // normal page scrolling
+      e.preventDefault();
+      offset += e.deltaX;
+      vel = clamp(e.deltaX * 30, -1200, 1200);
+      target = Math.round(offset / S) * S;
+      dwell = 0;
+    },
+    { passive: false },
+  );
 
   // keyboard: arrows step through the series
   stage.addEventListener('keydown', (e) => {
