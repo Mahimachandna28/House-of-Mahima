@@ -10,7 +10,6 @@ import { setupForm } from './forms.js';
 import { crestSVG } from './crest.js';
 import { setupDeck } from './deck.js';
 import { playSplash } from './splash.js';
-import { brushSwash, setupSpecks, setupThread } from './homefx.js';
 
 document.documentElement.classList.remove('no-js');
 const $ = (s, el = document) => el.querySelector(s);
@@ -93,10 +92,7 @@ function goEnquire(interest, title) {
 
 // ── HOME ────────────────────────────────────────────────────
 if (page === 'home') {
-  brushSwash($('.hero h1'));
   playSplash();
-  setupSpecks($('.hero'));
-  setupThread($('#main'));
   const featured = artworks.filter((a) => a.featured);
 
   // selected works

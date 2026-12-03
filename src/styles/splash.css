@@ -11,22 +11,12 @@
 }
 .splash-name .in { display: block; }
 .splash-name .in span { font-size: 0.82em; }
+.hero-intro h1 .word { display: inline-block; white-space: nowrap; }
 @keyframes splash-name { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
-/* the hero heading is painted in: a brush sweeps left to right, laying down a stroke
-   of colour under the name and revealing the letters just behind it */
-.hero h1 { position: relative; isolation: isolate; width: fit-content; max-width: 100%; }
-.hero h1 .swash { position: absolute; z-index: -1; left: 0; bottom: 0.04em; width: 100%; height: 0.5em; overflow: visible; pointer-events: none; opacity: 0.55; }
-.hero h1 .swash path { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
-.hero-intro h1 .swash path { stroke-dashoffset: 1; }
-.hero-intro.hero-in h1 .swash path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.15s cubic-bezier(0.6, 0.05, 0.3, 1) var(--bd, 0ms); }
-.hero-intro h1 {
-  -webkit-mask-image: linear-gradient(100deg, #000 0 40%, rgba(0, 0, 0, 0.55) 45%, transparent 51%);
-  mask-image: linear-gradient(100deg, #000 0 40%, rgba(0, 0, 0, 0.55) 45%, transparent 51%);
-  -webkit-mask-size: 260% 100%; mask-size: 260% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-position: 100% 0; mask-position: 100% 0;
-}
-.hero-intro.hero-in h1 { -webkit-mask-position: 0 0; mask-position: 0 0; transition: -webkit-mask-position 1.3s cubic-bezier(0.6, 0.05, 0.3, 1) 0.12s, mask-position 1.3s cubic-bezier(0.6, 0.05, 0.3, 1) 0.12s; }
+/* the hero heading writes itself in, letter by letter, then the text and buttons follow */
+.hero-intro h1 .ch { display: inline-block; opacity: 0; transform: translateY(0.28em) rotate(4deg); filter: blur(8px); }
+.hero-intro.hero-in h1 .ch { opacity: 1; transform: none; filter: none; transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease; transition-delay: var(--d); }
 .hero-intro .lede, .hero-intro .actions { opacity: 0; transform: translateY(16px); }
 .hero-intro.hero-in .lede, .hero-intro.hero-in .actions { opacity: 1; transform: none; transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--after-title, 0.8s); }
 .hero-intro.hero-in .actions { transition-delay: calc(var(--after-title, 0.8s) + 0.2s); }
