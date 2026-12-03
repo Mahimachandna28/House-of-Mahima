@@ -6,7 +6,7 @@ import './styles/splash.css';
  *  1. "House of Mahima" in script on a cream screen
  *  2. the cream screen sweeps up, carrying the name, trailed by curved bands of
  *     colour, uncovering the page like a curtain
- *  3. the hero heading's letters fade in one by one, then the text and buttons
+ *  3. a brushstroke sweeps under the hero heading, painting it in, then the text and buttons
  * Click, tap or any key skips it. Visitors who prefer reduced motion don't see it.
  */
 const HOLD = 1300; // ms the name stays on screen before the sweep
@@ -45,36 +45,8 @@ export function playSplash() {
   document.documentElement.classList.add('splash-on');
   document.documentElement.classList.remove('splash-pending');
 
-  // split the hero heading into letters for the fade-in
-  const h1 = hero?.querySelector('h1');
-  if (h1) {
-    let n = 0;
-    const split = (node) => {
-      for (const child of [...node.childNodes]) {
-        if (child.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          child.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) return frag.append(' ');
-            const word = document.createElement('span');
-            word.className = 'word';
-            for (const ch of part) {
-              const s = document.createElement('span');
-              s.className = 'ch';
-              s.style.setProperty('--d', `${n++ * 45}ms`);
-              s.textContent = ch;
-              word.append(s);
-            }
-            frag.append(word);
-          });
-          child.replaceWith(frag);
-        } else split(child);
-      }
-    };
-    h1.setAttribute('aria-label', h1.textContent);
-    split(h1);
-    hero.style.setProperty('--after-title', `${n * 45 + 250}ms`);
-  }
+  // the hero heading is painted in by a sweep of the brush (see homefx.js and splash.css)
+  hero?.style.setProperty('--after-title', '1250ms');
   hero?.classList.add('hero-intro');
 
   let done = false;
