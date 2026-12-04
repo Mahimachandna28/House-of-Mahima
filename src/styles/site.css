@@ -276,20 +276,26 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 /* Home hero: Mahima at work. A blurred copy fills the background; the whole photo
    shows on the right. Both drift slowly so the opening feels alive. */
 .hero { isolation: isolate; }
-.hero-bg { position: absolute; inset: -60px; z-index: -3; background: url('/images/hero-studio.jpg') 60% 40% / cover no-repeat; filter: blur(16px) saturate(1.05) brightness(0.75); animation: hero-drift 26s ease-in-out infinite alternate; }
-.hero-photo { position: absolute; z-index: -2; top: 0; bottom: 0; right: 4vw; aspect-ratio: 3 / 4; max-width: 56vw; background: url('/images/hero-studio.jpg') center / contain no-repeat;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 88%, transparent 100%), linear-gradient(0deg, transparent 0%, #000 14%, #000 90%, transparent 100%);
-  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 88%, transparent 100%), linear-gradient(0deg, transparent 0%, #000 14%, #000 90%, transparent 100%); mask-composite: intersect;
-  transform-origin: 55% 45%; animation: hero-zoom 22s ease-in-out infinite alternate; }
+.hero-bg { position: absolute; inset: -60px; z-index: -3; background: url('/images/hero-studio-crop.jpg') 60% 40% / cover no-repeat; filter: blur(16px) saturate(1.05) brightness(0.75); animation: hero-drift 26s ease-in-out infinite alternate; }
+.hero-photo { position: absolute; z-index: -2; top: clamp(72px, 10vh, 96px); right: 2vw; aspect-ratio: 8 / 7; width: min(60vw, (100svh - clamp(72px, 10vh, 96px) - 2vh) * 8 / 7); background: url('/images/hero-studio-crop.jpg') center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 92%, transparent 100%), linear-gradient(0deg, transparent 0%, #000 12%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 92%, transparent 100%), linear-gradient(0deg, transparent 0%, #000 12%, #000 96%, transparent 100%); mask-composite: intersect;
+  transform-origin: 55% 30%; animation: hero-zoom 22s ease-in-out infinite alternate; }
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(20, 17, 14, 0.88) 0%, rgba(20, 17, 14, 0.55) 38%, rgba(20, 17, 14, 0.08) 62%, rgba(20, 17, 14, 0) 100%), linear-gradient(0deg, rgba(20, 17, 14, 0.5), transparent 30%); }
 .hero-grid { grid-template-columns: minmax(0, 1fr); max-width: 1240px; }
 .hero-grid > div { max-width: 600px; }
 @keyframes hero-drift { from { transform: scale(1.05) translate(-1.5%, -1%); } to { transform: scale(1.18) translate(2%, 1.5%); } }
+@media (min-width: 761px) and (max-width: 1150px) {
+  /* narrower windows: keep the name and text clear of the painting */
+  .hero-grid > div { max-width: 40vw; }
+  .hero h1 { font-size: clamp(46px, 6.4vw, 72px); }
+  .hero-photo { width: min(58vw, (100svh - clamp(72px, 10vh, 96px) - 2vh) * 8 / 7); right: 1vw; }
+}
 @keyframes hero-zoom { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.07) translate(-1.2%, -1%); } }
 @media (max-width: 760px) {
   .hero { min-height: 92svh; align-items: end; padding-bottom: 56px; }
   /* phones: the photo fills the top of the screen, the text sits below it */
-  .hero-photo { top: 56px; bottom: auto; left: 0; right: 0; max-width: none; width: 100%; height: 68svh; aspect-ratio: auto; background-size: cover; background-position: 55% 35%;
+  .hero-photo { top: 56px; bottom: auto; left: 0; right: 0; max-width: none; width: 100%; height: 68svh; aspect-ratio: auto; background-size: cover; background-position: 62% 0%;
     -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 35%); mask-image: linear-gradient(0deg, transparent 0%, #000 35%); }
   .hero::after { background: linear-gradient(0deg, rgba(20, 17, 14, 0.92) 0%, rgba(20, 17, 14, 0.7) 40%, rgba(20, 17, 14, 0.1) 75%, rgba(20, 17, 14, 0.35) 100%); }
 }
