@@ -4,7 +4,8 @@ import './styles/base.css';
 import './styles/viewer.css';
 import './styles/site.css';
 
-import { artworks, artist, about, commissions, faqs, instagram } from './artworks.js';
+import { artworks, artist, about, commissions, faqs, events } from './artworks.js';
+import { setupEvents } from './events.js';
 import { Viewer } from './viewer.js';
 import { setupForm, openWhatsApp, sentNote } from './forms.js';
 import { shortlist, heartSVG, syncHeart } from './shortlist.js';
@@ -138,16 +139,7 @@ if (page === 'home') {
     });
   }
 
-  // "On Instagram": six squares, each opening the post (or the profile)
-  $('#instaGrid').innerHTML = instagram.posts
-    .slice(0, 6)
-    .map(
-      (p, i) => `<li class="reveal" style="--i:${i}"><a href="${esc(p.url || artist.instagram)}" target="_blank" rel="noopener" aria-label="${esc(p.alt || 'Post')} on Instagram (opens in a new tab)">
-        <img src="${esc(p.image)}" alt="" loading="lazy" />
-        <span class="insta-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6"/></svg></span>
-      </a></li>`
-    )
-    .join('');
+  setupEvents($('#events'), $('#eventsList'), $('#evBox'), events);
 
   // commission teaser image
   // a large painting shown in a living room: the best picture of what a commission becomes
@@ -179,32 +171,26 @@ if (page === 'about') {
 // ── SHOP ────────────────────────────────────────────────────
 if (page === 'shop') {
   const available = artworks.filter((a) => a.available);
-  const sold = artworks.filter((a) => !a.available);
 
-  $('#originalsGrid').innerHTML = available
+  // every painting in one grid; sold works say so and offer prints instead
+  $('#originalsGrid').innerHTML = artworks
     .map(
-      (a, i) => `<article class="shop-card reveal">
+      (a, i) => `<article class="shop-card reveal${a.available ? '' : ' is-sold'}">
         <button class="open" data-i="${i}" aria-label="View ${esc(a.title)} up close">${framed(a)}</button>
         <div class="label-row"><div class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></div>${heartBtn(a)}</div>
-        <div class="card-row"><span class="label"><span class="price">${esc(a.price || 'Price on request')}</span></span>
-          <button class="btn btn-ghost" data-buy="${i}">Enquire to buy</button></div>
+        <div class="card-row"><span class="label"><span class="price">${a.available ? esc(a.price || 'Price on request') : 'Sold'}</span></span>
+          <button class="btn btn-ghost" data-buy="${i}">${a.available ? 'Enquire to buy' : 'Ask about prints'}</button></div>
       </article>`
     )
     .join('');
   $('#originalsGrid').addEventListener('click', (e) => {
     const o = e.target.closest('[data-i]');
     const b = e.target.closest('[data-buy]');
-    if (o) view(available[+o.dataset.i], available);
-    if (b) goEnquire('original', available[+b.dataset.buy].title);
-  });
-
-  $('#soldGrid').innerHTML = sold
-    .map((a, i) => `<button data-i="${i}"><img src="${esc(a.image)}" alt="" loading="lazy" /><strong>${esc(a.title)}</strong><span>${a.year ? `${esc(a.year)} · ` : ''}Sold</span></button>`)
-    .join('');
-  $('#soldGrid').parentElement.hidden = !sold.length; // no sold works yet: hide the section
-  $('#soldGrid').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-i]');
-    if (b) view(sold[+b.dataset.i], sold);
+    if (o) view(artworks[+o.dataset.i], artworks);
+    if (b) {
+      const a = artworks[+b.dataset.buy];
+      goEnquire(a.available ? 'original' : 'print', a.title);
+    }
   });
 
   $('#steps').innerHTML = commissions.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('');

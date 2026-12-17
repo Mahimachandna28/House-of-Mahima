@@ -15,7 +15,7 @@ the painting shown at true size in its real frame in a living room, bedroom, stu
 (the wall colour can be changed), or on a photo of the visitor's own wall, which never leaves their device.
 
 Visitors can tap ♡ on any painting to build a **shortlist**, then send it to Mahima on WhatsApp in one message.
-The home page has an **On Instagram** strip (edit `instagram` in `src/artworks.js`), and every page has a proper
+Every page has a proper
 link preview when shared (images in `public/og/`).
 
 The 3D gallery opens on a sandstone facade with the House of Mahima crest. Carved doors swing open

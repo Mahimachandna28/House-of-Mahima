@@ -119,19 +119,28 @@
         </div>
       </section>
 
-      <!-- On Instagram -->
-      <section class="band collection-light insta-section">
+      <!-- Workshops & events (hidden until there are events in src/artworks.js) -->
+      <section class="band collection-light events-section" id="events" hidden>
         <div class="wrap">
           <div class="section-head reveal">
             <div>
-              <p class="eyebrow">On Instagram</p>
-              <h2>From the <em>studio</em></h2>
+              <p class="eyebrow">Workshops &amp; events</p>
+              <h2>Painting <em>together</em></h2>
             </div>
-            <a class="text-link" data-instagram href="#" target="_blank" rel="noopener">Follow <span data-instagram-text></span> →</a>
+            <a class="text-link" href="contact.html">Host a workshop with Mahima →</a>
           </div>
-          <ul class="insta" id="instaGrid"></ul>
+          <div class="events" id="eventsList"></div>
         </div>
       </section>
+
+      <!-- full-screen photo / video from an event -->
+      <dialog class="ev-box" id="evBox" aria-label="Event photos and videos">
+        <div class="ev-stage"></div>
+        <p class="ev-caption"></p>
+        <button class="ev-close" type="button" aria-label="Close">✕</button>
+        <button class="ev-prev" type="button" aria-label="Previous">‹</button>
+        <button class="ev-next" type="button" aria-label="Next">›</button>
+      </dialog>
 
       <!-- Contact CTA -->
       <section class="band-tight white">

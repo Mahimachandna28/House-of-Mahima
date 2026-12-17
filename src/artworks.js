@@ -234,18 +234,20 @@ export const faqs = [
   { q: 'Do you accept returns?', a: 'Prints can be returned within 7 days if they arrive damaged. Originals are final sale, but every work is carefully checked before it ships.' },
 ];
 
-// ── Home page: "On Instagram" strip ──────────────────────────
-// Six squares that link to Mahima's Instagram. To show real posts: save a
-// post's photo in /public/instagram/ (square is best), put its file name in
-// `image` and paste the post's link (Share → Copy link) into `url`.
-// An empty `url` links to the profile. Until then, paintings stand in.
-export const instagram = {
-  posts: [
-    { image: 'artworks/shiv-parvati.jpg', url: '', alt: 'The Divine Embrace' },
-    { image: 'artworks/banaras-ghats.jpg', url: '', alt: 'Ghats of Eternity' },
-    { image: 'artworks/adiyogi.jpg', url: '', alt: 'Infinite Gaze' },
-    { image: 'artworks/mandala-plate.webp', url: '', alt: 'A mandala plate in deep blue' },
-    { image: 'artworks/forest-train.jpg', url: '', alt: 'Puffing Billy' },
-    { image: 'artworks/krishna-calf.jpg', url: '', alt: 'Krishna’s Love for the Calf' },
-  ],
-};
+// ── Home page: workshops & events Mahima has hosted ─────────
+// Newest first. Put photos and videos in /public/events/ and list them in
+// `media`, first one is the cover. Videos: MP4, ideally under ~15 MB, with a
+// `poster` photo shown before it plays. The section stays hidden until there
+// is at least one event here.
+//
+//  {
+//    title: 'Mandala painting workshop',
+//    date: 'March 2026',
+//    place: 'New Delhi',
+//    text: 'A sentence or two about the day.',
+//    media: [
+//      { image: 'events/mandala-1.jpg', alt: 'Guests painting mandala plates' },
+//      { video: 'events/mandala.mp4', poster: 'events/mandala-poster.jpg', alt: 'The workshop in motion' },
+//    ],
+//  },
+export const events = [];

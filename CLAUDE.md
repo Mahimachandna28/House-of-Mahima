@@ -33,7 +33,9 @@ Vercel deploys automatically on every push to `main`.
 - `src/shortlist.js` and `src/partials/shortlist.html`: the ♡ shortlist. Visitors save paintings (shop cards, home grid, detail view, 3D gallery),
   see them in a drawer from the header heart, and send the list to Mahima on WhatsApp. Kept in the browser (localStorage).
 - `?work=<id>` on any page opens that painting (e.g. `/shop?work=adiyogi`); the shortlist message uses these links.
-- `instagram` in `src/artworks.js`: the six squares in the home page "On Instagram" strip. Paintings stand in until real post photos and links are added.
+- `events` in `src/artworks.js` and `src/events.js`: the home page "Workshops & events" section (photos and videos in `public/events/`,
+  full-screen view). Hidden until an event is listed. Mahima removed the Instagram strip that used to be there.
+- Shop: every painting is in one grid; sold ones say "Sold" with "Ask about prints" (Mahima didn't want a separate sold section).
 - `public/og/`: link-preview images (1200×630) for WhatsApp, Instagram and others; every page has Open Graph tags pointing at them.
 - `src/styles/site.css` and `src/styles/gallery.css`: styles.
 - `public/images/`: photos of the paintings, with `hero-studio-crop.jpg` as the home page photo (the roof is cropped off).
