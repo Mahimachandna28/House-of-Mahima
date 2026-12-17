@@ -21,7 +21,9 @@ Vercel deploys automatically on every push to `main`.
 ## Key files
 
 - `src/artworks.js`: the 10 paintings, artist details, About text, commissions and FAQs.
-  Year, medium, size and price are still empty, waiting for Mahima's details.
+  Titles, sizes (inches, written width × height so "See it on your wall" is true to size) and mediums come from Mahima's
+  Instagram captions. Each painting has a short `story`, shown in the detail view. Still missing: prices, years, and the size
+  and medium of Puffing Billy and the Mandala Plate. The Divine King is sold; Blooming Wings was a commission.
 - `src/site.js`: page logic for the non-gallery pages.
 - `src/deck.js`: the home page "From the collection" carousel. It moves continuously along a wide curve on laptops. Visitors can swipe it with the mouse, trackpad or touch, and it stops while the cursor rests on a painting. On phones, each painting rests still for 2 seconds.
 - `src/splash.js` and `src/styles/splash.css`: the opening animation (name, curtain, then the hero

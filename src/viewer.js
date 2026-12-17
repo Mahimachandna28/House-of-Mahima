@@ -149,6 +149,12 @@ export class Viewer {
     }
     r.querySelector('.v-meta').hidden = !shown;
     r.querySelector('.v-desc').textContent = a.description || '';
+    // the painting's story, a few short paragraphs
+    const story = r.querySelector('.v-story');
+    story.hidden = !a.story?.length;
+    r.querySelector('.v-story-text').replaceChildren(
+      ...(a.story || []).map((t) => Object.assign(document.createElement('p'), { textContent: t }))
+    );
     const badge = r.querySelector('.v-status');
     badge.textContent = a.available ? 'Available' : 'In a private collection';
     badge.classList.toggle('sold', !a.available);

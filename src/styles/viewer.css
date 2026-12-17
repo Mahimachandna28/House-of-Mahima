@@ -101,3 +101,13 @@
 [aria-pressed='true'] > .heart { fill: var(--accent); stroke: var(--accent); }
 .pop .heart { animation: heart-pop 0.4s var(--ease); }
 @keyframes heart-pop { 40% { scale: 1.25; } }
+
+/* the painting's story */
+.v-story { border-top: 1px solid #e4ddd0; padding-top: 16px; }
+.v-story[hidden] { display: none; }
+.v-story summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.v-story summary::-webkit-details-marker { display: none; }
+.v-story summary::after { content: '−'; font-size: 18px; letter-spacing: 0; color: var(--ink-soft); }
+.v-story:not([open]) summary::after { content: '+'; }
+.v-story-text { margin-top: 12px; display: grid; gap: 12px; }
+.v-story-text p { font-size: 15px; line-height: 1.7; color: #3d352d; }
