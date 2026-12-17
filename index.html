@@ -5,9 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>House of Mahima · Works by Mahima</title>
     <meta name="description" content="House of Mahima: original paintings by Mahima Chandna. Walk through the online exhibition, buy originals and prints, or commission a painting." />
-    <meta property="og:title" content="House of Mahima" />
-    <meta property="og:description" content="Original paintings about colour, memory and quiet moments." />
     <meta name="theme-color" content="#14110e" />
+    <link rel="canonical" href="https://house-of-mahima.vercel.app/" />
+    <!-- link previews (WhatsApp, Instagram, Facebook, X, iMessage) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="House of Mahima" />
+    <meta property="og:url" content="https://house-of-mahima.vercel.app/" />
+    <meta property="og:title" content="House of Mahima · Original paintings by Mahima Chandna" />
+    <meta property="og:description" content="Original paintings about colour, memory and quiet moments. Walk through the online exhibition, buy originals and prints, or commission a painting." />
+    <meta property="og:image" content="https://house-of-mahima.vercel.app/og/home.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mahima Chandna painting Shiva and Parvati in her studio" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <!-- cover the page in cream until the opening animation takes over (no flash of the page first) -->
     <script>
@@ -109,6 +119,20 @@
         </div>
       </section>
 
+      <!-- On Instagram -->
+      <section class="band collection-light insta-section">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="eyebrow">On Instagram</p>
+              <h2>From the <em>studio</em></h2>
+            </div>
+            <a class="text-link" data-instagram href="#" target="_blank" rel="noopener">Follow <span data-instagram-text></span> →</a>
+          </div>
+          <ul class="insta" id="instaGrid"></ul>
+        </div>
+      </section>
+
       <!-- Contact CTA -->
       <section class="band-tight white">
         <div class="wrap cta reveal">
@@ -121,6 +145,7 @@
 
     <!-- partial:footer -->
     <!-- partial:viewer -->
+    <!-- partial:shortlist -->
     <script type="module" src="/src/site.js"></script>
   </body>
 </html>

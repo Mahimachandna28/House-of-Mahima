@@ -3,6 +3,7 @@
  * double-click) and pannable, with its story beside it.
  */
 import { RoomView } from './roomview.js';
+import { shortlist, syncHeart } from './shortlist.js';
 
 export class Viewer {
   constructor(root, artist, { onClose, onStep, onEnquire }) {
@@ -26,6 +27,14 @@ export class Viewer {
       this.room ??= new RoomView();
       this.room.open(this.current);
     });
+    // ♡ save this painting to the visitor's shortlist
+    const save = root.querySelector('.v-save');
+    save.addEventListener('click', () => {
+      shortlist.toggle(this.current.id);
+      save.classList.add('pop');
+      setTimeout(() => save.classList.remove('pop'), 400);
+    });
+    shortlist.onChange(() => this.current && syncHeart(save, this.current));
     root.querySelector('.v-enquire').addEventListener('click', (e) => {
       if (!this.onEnquire) return;
       e.preventDefault();
@@ -154,6 +163,7 @@ export class Viewer {
       views.querySelector('[data-view="art"] img').src = a.image;
       views.querySelector('[data-view="room"] img').src = a.room;
     }
+    syncHeart(r.querySelector('.v-save'), a);
     this.show('art');
     r.hidden = false;
     requestAnimationFrame(() => r.classList.add('open'));

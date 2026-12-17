@@ -43,27 +43,40 @@ export function setupForm(form, artist) {
       data[el.name] = el.value.trim();
     }
 
-    const url = `https://wa.me/${artist.whatsapp}?text=${encodeURIComponent(message(form.dataset.form, data))}`;
-    // phones: hand over to the WhatsApp app; computers: open WhatsApp Web in a new tab and keep the site open
-    if (touch) window.location.href = url;
-    else {
-      const w = window.open(url, '_blank');
-      if (w) w.opener = null;
-      else window.location.href = url;
-    }
-
-    status.className = 'form-status ok';
-    status.textContent = 'WhatsApp is opening with your message ready. Just tap send. ';
-    const again = document.createElement('a');
-    again.href = url;
-    again.target = '_blank';
-    again.rel = 'noopener';
-    again.textContent = 'Didn’t open? Try again';
-    const mail = document.createElement('a');
-    mail.href = `mailto:${artist.email}`;
-    mail.textContent = artist.email;
-    status.append(again, ', or email ', mail, '.');
+    const url = openWhatsApp(artist, message(form.dataset.form, data));
+    sentNote(status, url, artist);
   });
+}
+
+/**
+ * Opens a WhatsApp chat with Mahima with `text` written out; returns the link.
+ * Phones hand over to the WhatsApp app; computers open WhatsApp Web in a new
+ * tab and keep the site open.
+ */
+export function openWhatsApp(artist, text) {
+  const url = `https://wa.me/${artist.whatsapp}?text=${encodeURIComponent(text)}`;
+  if (touch) window.location.href = url;
+  else {
+    const w = window.open(url, '_blank');
+    if (w) w.opener = null;
+    else window.location.href = url;
+  }
+  return url;
+}
+
+/** "WhatsApp is opening…" with a retry link and the email as a fallback */
+export function sentNote(status, url, artist) {
+  status.className = 'form-status ok';
+  status.textContent = 'WhatsApp is opening with your message ready. Just tap send. ';
+  const again = document.createElement('a');
+  again.href = url;
+  again.target = '_blank';
+  again.rel = 'noopener';
+  again.textContent = 'Didn’t open? Try again';
+  const mail = document.createElement('a');
+  mail.href = `mailto:${artist.email}`;
+  mail.textContent = artist.email;
+  status.append(again, ', or email ', mail, '.');
 }
 
 /** The WhatsApp message, written the way a person would send it. */

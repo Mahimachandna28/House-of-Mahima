@@ -4,9 +4,10 @@ import './styles/base.css';
 import './styles/viewer.css';
 import './styles/site.css';
 
-import { artworks, artist, about, commissions, faqs } from './artworks.js';
+import { artworks, artist, about, commissions, faqs, instagram } from './artworks.js';
 import { Viewer } from './viewer.js';
-import { setupForm } from './forms.js';
+import { setupForm, openWhatsApp, sentNote } from './forms.js';
+import { shortlist, heartSVG, syncHeart } from './shortlist.js';
 import { crestSVG } from './crest.js';
 import { setupDeck } from './deck.js';
 import { playSplash } from './splash.js';
@@ -72,6 +73,21 @@ const framed = (a, attrs = '') =>
   `<div class="frame${a.shape === 'round' ? ' round' : ''}"${attrs}><img src="${esc(a.image)}" alt="${esc(altText(a))}" loading="lazy" /></div>`;
 // "2025 · Acrylic on canvas · 60 × 75 cm", leaving out anything not filled in
 const details = (a, ...keys) => keys.map((k) => String(a[k] ?? '').trim()).filter(Boolean).map(esc).join(' · ');
+// ♡ button for a painting; every one on the page stays in step with the shortlist
+const heartBtn = (a) => `<button class="heart-btn" type="button" data-save="${esc(a.id)}" aria-pressed="false">${heartSVG}</button>`;
+const byId = (id) => artworks.find((a) => a.id === id);
+function syncHearts() {
+  $$('[data-save]').forEach((b) => byId(b.dataset.save) && syncHeart(b, byId(b.dataset.save)));
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-save]');
+  if (!b) return;
+  e.stopPropagation();
+  shortlist.toggle(b.dataset.save);
+  b.classList.add('pop');
+  setTimeout(() => b.classList.remove('pop'), 400);
+});
+shortlist.onChange(syncHearts);
 
 // ── Enquiry hand-off (works across pages) ───────────────────
 function goEnquire(interest, title) {
@@ -98,10 +114,10 @@ if (page === 'home') {
   // selected works
   $('#featuredWorks').innerHTML = featured
     .map(
-      (a, i) => `<button class="work reveal" data-i="${i}">
+      (a, i) => `<div class="work-wrap reveal"><button class="work" data-i="${i}">
         ${framed(a)}
         <span class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></span>
-      </button>`
+      </button>${heartBtn(a)}</div>`
     )
     .join('');
   $('#featuredWorks').addEventListener('click', (e) => {
@@ -121,6 +137,17 @@ if (page === 'home') {
       onOpen: (i) => view(artworks[i], artworks),
     });
   }
+
+  // "On Instagram": six squares, each opening the post (or the profile)
+  $('#instaGrid').innerHTML = instagram.posts
+    .slice(0, 6)
+    .map(
+      (p, i) => `<li class="reveal" style="--i:${i}"><a href="${esc(p.url || artist.instagram)}" target="_blank" rel="noopener" aria-label="${esc(p.alt || 'Post')} on Instagram (opens in a new tab)">
+        <img src="${esc(p.image)}" alt="" loading="lazy" />
+        <span class="insta-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="0.6"/></svg></span>
+      </a></li>`
+    )
+    .join('');
 
   // commission teaser image
   // a large painting shown in a living room: the best picture of what a commission becomes
@@ -158,7 +185,7 @@ if (page === 'shop') {
     .map(
       (a, i) => `<article class="shop-card reveal">
         <button class="open" data-i="${i}" aria-label="View ${esc(a.title)} up close">${framed(a)}</button>
-        <div class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></div>
+        <div class="label-row"><div class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></div>${heartBtn(a)}</div>
         <div class="card-row"><span class="label"><span class="price">${esc(a.price || 'Price on request')}</span></span>
           <button class="btn btn-ghost" data-buy="${i}">Enquire to buy</button></div>
       </article>`
@@ -219,6 +246,78 @@ if (page === 'contact') {
 }
 
 $$('form[data-form]').forEach((f) => setupForm(f, artist));
+
+// ── Shortlist drawer ────────────────────────────────────────
+const drawer = $('#shortlist');
+if (drawer) {
+  const list = $('#slList');
+  const send = $('#slSend');
+  const count = $('#slCount');
+  const saved = () => shortlist.ids().map(byId).filter(Boolean);
+  const render = () => {
+    const works = saved();
+    count.hidden = !works.length;
+    count.textContent = works.length;
+    $('#slBtn').setAttribute('aria-label', works.length ? `Your shortlist: ${works.length} painting${works.length > 1 ? 's' : ''}` : 'Your shortlist');
+    $('#slEmpty').hidden = !!works.length;
+    send.hidden = !works.length;
+    list.innerHTML = works
+      .map(
+        (a) => `<li>
+          <button class="sl-thumb" type="button" data-open="${esc(a.id)}" aria-label="View ${esc(a.title)}"><img src="${esc(a.image)}" alt="" /></button>
+          <div class="sl-info"><strong>${esc(a.title)}</strong><span>${a.available ? esc(a.price || 'Price on request') : 'In a private collection'}</span></div>
+          <button class="sl-remove" type="button" data-remove="${esc(a.id)}" aria-label="Remove ${esc(a.title)}">✕</button>
+        </li>`
+      )
+      .join('');
+  };
+  render();
+  syncHearts();
+  shortlist.onChange(render);
+
+  $('#slBtn').addEventListener('click', () => {
+    $('.form-status', send).textContent = '';
+    drawer.showModal();
+  });
+  const close = () => {
+    drawer.classList.add('closing');
+    setTimeout(() => (drawer.classList.remove('closing'), drawer.close()), 260);
+  };
+  $('[data-sl-close]', drawer).addEventListener('click', close);
+  drawer.addEventListener('click', (e) => e.target === drawer && close()); // click outside the panel
+  list.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-remove]');
+    const open = e.target.closest('[data-open]');
+    if (rm) shortlist.remove(rm.dataset.remove);
+    if (open) {
+      drawer.close();
+      const works = saved();
+      view(byId(open.dataset.open), works);
+    }
+  });
+  $('.sl-clear', drawer).addEventListener('click', () => {
+    if (confirm('Clear every painting from your shortlist?')) shortlist.clear();
+  });
+  send.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = send.name.value.trim();
+    const note = send.note.value.trim();
+    const lines = [name ? `Hello Mahima, I'm ${name}.` : 'Hello Mahima,', '', '*My shortlist from your website*'];
+    saved().forEach((a, i) => {
+      const bits = [a.available ? a.price || 'price on request' : 'in a private collection'];
+      lines.push(`${i + 1}. ${a.title} (${bits.join(', ')})`, `   ${location.origin}/shop?work=${a.id}`);
+    });
+    if (note) lines.push('', note);
+    lines.push('', '(Sent from the House of Mahima website)');
+    sentNote($('.form-status', send), openWhatsApp(artist, lines.join('\n')), artist);
+  });
+}
+
+// ── Links to one painting: /shop?work=adiyogi opens it ─────
+{
+  const art = byId(new URLSearchParams(location.search).get('work') || '');
+  if (art) setTimeout(() => view(art), page === 'home' ? 2600 : 300); // after the home page's opening animation
+}
 
 // ── Reveal on scroll ────────────────────────────────────────
 const io = new IntersectionObserver(

@@ -1,0 +1,24 @@
+<!-- The visitor's shortlist: paintings saved with ♡ -->
+<dialog class="sl" id="shortlist" aria-labelledby="slTitle">
+  <div class="sl-head">
+    <div>
+      <p class="eyebrow">Saved with ♡</p>
+      <h2 id="slTitle">Your <em>shortlist</em></h2>
+    </div>
+    <button class="sl-close" type="button" data-sl-close aria-label="Close the shortlist">✕</button>
+  </div>
+  <ul class="sl-list" id="slList"></ul>
+  <div class="sl-empty" id="slEmpty">
+    <p class="sl-empty-title">Nothing saved yet</p>
+    <p class="muted">Tap the <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.6C1.6 7.6 3.7 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.4 3.1 4.3 6.4-1.8 5-9.3 9.6-9.3 9.6z"/></svg> on any painting to keep it here. When you're ready, send the whole list to Mahima in one message.</p>
+    <a class="btn btn-ghost" href="shop.html">Browse the collection</a>
+  </div>
+  <form class="sl-send" id="slSend">
+    <label><span>Your name <span class="muted">(optional)</span></span><input name="name" autocomplete="name" /></label>
+    <label><span>A note for Mahima <span class="muted">(optional)</span></span><textarea name="note" rows="2" placeholder="e.g. Which of these would suit a living room?"></textarea></label>
+    <button class="btn btn-solid" type="submit">Send my shortlist on WhatsApp</button>
+    <p class="form-status" aria-live="polite"></p>
+    <button class="sl-clear" type="button">Clear the list</button>
+  </form>
+  <p class="sl-foot muted">Your shortlist is kept in this browser only.</p>
+</dialog>

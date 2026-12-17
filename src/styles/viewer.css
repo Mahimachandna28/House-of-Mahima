@@ -88,3 +88,16 @@
 .viewer-img.photo { box-shadow: 0 30px 70px -24px rgba(31, 27, 23, 0.45); border-radius: 4px; }
 /* a round work (plate) is shown as itself */
 .viewer-img.round { box-shadow: none; filter: drop-shadow(0 26px 30px rgba(31, 27, 23, 0.35)); }
+
+/* "See it on your wall" and ♡ "Save to shortlist", side by side */
+.v-tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.v-tools > * { flex: 1 1 auto; }
+.v-save { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 20px; border: 1px solid #cfc5b4; border-radius: 999px; font-size: 14px; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.v-save:hover { border-color: var(--accent); color: var(--accent); }
+.v-save[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); background: #fbefe9; }
+
+/* the heart, shared by every ♡ button on the site */
+.heart { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: fill 0.25s, stroke 0.25s; }
+[aria-pressed='true'] > .heart { fill: var(--accent); stroke: var(--accent); }
+.pop .heart { animation: heart-pop 0.4s var(--ease); }
+@keyframes heart-pop { 40% { scale: 1.25; } }

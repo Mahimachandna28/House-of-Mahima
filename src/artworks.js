@@ -191,3 +191,19 @@ export const faqs = [
   { q: 'How do I buy an original?', a: 'Send an enquiry from the shop. You will get a reply with photos in daylight, shipping cost and payment options (UPI, bank transfer or card).' },
   { q: 'Do you accept returns?', a: 'Prints can be returned within 7 days if they arrive damaged. Originals are final sale, but every work is carefully checked before it ships.' },
 ];
+
+// ── Home page: "On Instagram" strip ──────────────────────────
+// Six squares that link to Mahima's Instagram. To show real posts: save a
+// post's photo in /public/instagram/ (square is best), put its file name in
+// `image` and paste the post's link (Share → Copy link) into `url`.
+// An empty `url` links to the profile. Until then, paintings stand in.
+export const instagram = {
+  posts: [
+    { image: 'artworks/shiv-parvati.jpg', url: '', alt: 'Shiva and Parvati' },
+    { image: 'artworks/banaras-ghats.jpg', url: '', alt: 'Banaras at Sunset' },
+    { image: 'artworks/adiyogi.jpg', url: '', alt: 'Adiyogi' },
+    { image: 'artworks/mandala-plate.webp', url: '', alt: 'A mandala plate in deep blue' },
+    { image: 'artworks/forest-train.jpg', url: '', alt: 'Through the Forest' },
+    { image: 'artworks/krishna-calf.jpg', url: '', alt: 'Krishna and the Calf' },
+  ],
+};
