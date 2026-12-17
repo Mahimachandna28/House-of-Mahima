@@ -44,7 +44,13 @@ $$('[data-phone-text]').forEach((el) => (el.textContent = artist.phone));
 $$('[data-whatsapp]').forEach((a) => (a.href = `https://wa.me/${artist.whatsapp}`));
 $$('[data-city]').forEach((el) => (el.textContent = artist.city));
 $$('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
-$$('[data-statement]').forEach((el) => (el.textContent = `“${about.statement}”`));
+// the artist's statement fades in word by word when it scrolls into view
+$$('[data-statement]').forEach((el) => {
+  const words = `“${about.statement}”`.split(' ');
+  el.setAttribute('aria-label', words.join(' '));
+  el.innerHTML = words.map((w, i) => `<span class="w" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ');
+  el.closest('.statement')?.style.setProperty('--n', words.length);
+});
 $$('[data-commission-intro]').forEach((el) => (el.textContent = commissions.intro));
 $$('[data-commission-from]').forEach((el) => (el.textContent = commissions.from));
 
