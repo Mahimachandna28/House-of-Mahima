@@ -9,12 +9,17 @@
 | **About** (`about.html`) | Bio, story, artist statement |
 | **Shop & Commissions** (`shop.html`) | Originals with prices, sold works, prints, how commissions work, enquiry form |
 | **Contact** (`contact.html`) | Contact form, email, Instagram, FAQs |
+| **Your account** (`account.html`) | Sign up / log in, saved paintings and past enquiries |
 
 Clicking any artwork, on any page, opens a zoomable detail view, with **See it on your wall**:
 the painting shown at true size in its real frame in a living room, bedroom, study or entryway
 (the wall colour can be changed), or on a photo of the visitor's own wall, which never leaves their device.
 
 Visitors can tap ♡ on any painting to build a **shortlist**, then send it to Mahima on WhatsApp in one message.
+Saving a painting, enquiring to buy one or commissioning one first asks the visitor to sign up or log in
+(a small popup). Accounts, saved paintings and enquiries are stored in MongoDB through the functions in `api/`.
+Accounts switch on once `MONGODB_URI` is set in Vercel; without it the site works as before, with no login.
+
 Every page has a proper
 link preview when shared (images in `public/og/`).
 
@@ -31,13 +36,15 @@ always shown at night: a starry sky, glowing lanterns and jali windows, and spot
 | Fonts | Cormorant Garamond + Inter (self-hosted via Fontsource) |
 | Language | Plain JavaScript + CSS, no framework needed |
 | Pages | Vite multi-page build; shared header/footer in `src/partials/` |
-| Hosting | Any static host: Netlify, Vercel, Cloudflare Pages or GitHub Pages |
+| Accounts | Vercel functions in `api/` + MongoDB (`MONGODB_URI`, optional `SESSION_SECRET`) |
+| Hosting | Vercel |
 
 ## Run it locally
 
 ```bash
 npm install
 npm run dev        # opens http://localhost:5173
+MONGODB_URI=mongodb://localhost:27017 npm run dev   # with accounts, against a local MongoDB
 npm run build      # production build → dist/
 npm run preview    # preview the production build
 ```

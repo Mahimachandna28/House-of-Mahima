@@ -9,6 +9,7 @@ import { setupEvents } from './events.js';
 import { Viewer } from './viewer.js';
 import { setupForm, openWhatsApp, sentNote } from './forms.js';
 import { shortlist, heartSVG, syncHeart } from './shortlist.js';
+import { auth, ready, requireLogin, saveEnquiry, authForm, logout, myEnquiries } from './auth.js';
 import { crestSVG } from './crest.js';
 import { setupDeck } from './deck.js';
 import { playSplash } from './splash.js';
@@ -63,7 +64,8 @@ const viewer = new Viewer($('#viewer'), artist, {
     at = (at + dir + list.length) % list.length;
     viewer.open({ index: at, art: list[at] }, list.length);
   },
-  onEnquire: (art) => {
+  onEnquire: async (art) => {
+    if (!(await requireLogin('book'))) return;
     viewer.close(true);
     goEnquire(art.available ? 'original' : 'print', art.title);
   },
@@ -86,10 +88,12 @@ const byId = (id) => artworks.find((a) => a.id === id);
 function syncHearts() {
   $$('[data-save]').forEach((b) => byId(b.dataset.save) && syncHeart(b, byId(b.dataset.save)));
 }
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-save]');
   if (!b) return;
   e.stopPropagation();
+  // saving needs an account (removing doesn't)
+  if (!shortlist.has(b.dataset.save) && !(await requireLogin('save'))) return;
   shortlist.toggle(b.dataset.save);
   b.classList.add('pop');
   setTimeout(() => b.classList.remove('pop'), 400);
@@ -195,7 +199,7 @@ if (page === 'shop') {
     if (o) view(artworks[+o.dataset.i], artworks);
     if (b) {
       const a = artworks[+b.dataset.buy];
-      goEnquire(a.available ? 'original' : 'print', a.title);
+      requireLogin('book').then((ok) => ok && goEnquire(a.available ? 'original' : 'print', a.title));
     }
   });
 
@@ -220,7 +224,7 @@ if (page === 'shop') {
   $$('[data-enquire]').forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();
-      goEnquire(a.dataset.enquire);
+      requireLogin(a.dataset.enquire === 'commission' ? 'commission' : 'book').then((ok) => ok && goEnquire(a.dataset.enquire));
     })
   );
   try {
@@ -237,7 +241,42 @@ if (page === 'contact') {
   $('#faq').innerHTML = faqs.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
 }
 
-$$('form[data-form]').forEach((f) => setupForm(f, artist));
+// enquiries (buying, prints, commissions) need an account; the contact form doesn't
+$$('form[data-form]').forEach((f) =>
+  setupForm(f, artist, {
+    before: () => {
+      if (f.dataset.form !== 'enquiry' || auth.user || !auth.configured) return true;
+      requireLogin(f.interest.value === 'commission' ? 'commission' : 'book').then((ok) => {
+        if (!ok) return;
+        const st = $('.form-status', f);
+        st.className = 'form-status ok';
+        st.textContent = 'You’re logged in. Tap the button once more to send your enquiry on WhatsApp.';
+        f.querySelector('[type=submit]')?.focus();
+      });
+      return false;
+    },
+    after: (data, text) => saveEnquiry(data.interest || 'other', data.artwork || '', text),
+  })
+);
+
+// ── Signed in: fill in the forms, show the account in the header ─
+function showAccount(u) {
+  if (u)
+    $$('form[data-form]').forEach((f) =>
+      ['name', 'email', 'phone'].forEach((k) => {
+        const el = f.elements.namedItem(k);
+        if (el && !el.value) el.value = u[k] || '';
+      })
+    );
+  const btn = $('#acctBtn');
+  if (!btn) return;
+  btn.hidden = !auth.configured;
+  btn.classList.toggle('signed-in', !!u);
+  btn.setAttribute('aria-label', u ? `Your account (${u.name})` : 'Log in or sign up');
+  $('#acctInitial').textContent = u ? u.name.trim()[0].toUpperCase() : '';
+}
+auth.onChange(showAccount);
+ready.then(() => showAccount(auth.user));
 
 // ── Shortlist drawer ────────────────────────────────────────
 const drawer = $('#shortlist');
@@ -302,6 +341,7 @@ if (drawer) {
     if (note) lines.push('', note);
     lines.push('', '(Sent from the House of Mahima website)');
     sentNote($('.form-status', send), openWhatsApp(artist, lines.join('\n')), artist);
+    saveEnquiry('shortlist', '', lines.join('\n'));
   });
 }
 
@@ -309,6 +349,51 @@ if (drawer) {
 {
   const art = byId(new URLSearchParams(location.search).get('work') || '');
   if (art) setTimeout(() => view(art), page === 'home' ? 2600 : 300); // after the home page's opening animation
+}
+
+// ── ACCOUNT ─────────────────────────────────────────────────
+if (page === 'account') {
+  const KIND = { original: 'Buying an original', print: 'A print', commission: 'A commission', shortlist: 'Your shortlist', other: 'An enquiry' };
+  const when = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  const savedGrid = () => {
+    const works = shortlist.ids().map(byId).filter(Boolean);
+    $('#acctSaved').innerHTML = works.length
+      ? works
+          .map(
+            (a) => `<article class="shop-card">
+              <button class="open" data-open="${esc(a.id)}" aria-label="View ${esc(a.title)} up close">${framed(a)}</button>
+              <div class="label-row"><div class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'medium', 'size')}</span></div>${heartBtn(a)}</div>
+            </article>`
+          )
+          .join('')
+      : '<p class="muted">Nothing saved yet. Tap the ♡ on any painting to keep it here.</p>';
+    syncHearts();
+  };
+  $('#acctSaved').addEventListener('click', (e) => {
+    const o = e.target.closest('[data-open]');
+    if (o) view(byId(o.dataset.open), shortlist.ids().map(byId).filter(Boolean));
+  });
+  shortlist.onChange(() => auth.user && savedGrid());
+
+  const render = async (u) => {
+    $('#acctOff').hidden = auth.configured;
+    $('#acctSignedOut').hidden = !auth.configured || !!u;
+    $('#acctSignedIn').hidden = !u;
+    if (!u) return;
+    $('#acctName').textContent = u.name;
+    $('#acctEmail').textContent = u.email;
+    $('#acctPhone').textContent = u.phone || '—';
+    $('#acctSince').textContent = when(u.createdAt);
+    savedGrid();
+    const list = await myEnquiries().catch(() => []);
+    $('#acctEnquiries').innerHTML = list.length
+      ? list.map((q) => `<li><strong>${esc(KIND[q.kind] || 'An enquiry')}${q.artwork ? `: ${esc(q.artwork)}` : ''}</strong><span>${esc(when(q.createdAt))}</span></li>`).join('')
+      : '<li class="muted">No enquiries yet. When you enquire about a painting or a commission, it shows up here.</li>';
+  };
+  authForm($('#acctForm'), { mode: new URLSearchParams(location.search).get('mode') === 'login' ? 'login' : 'signup' });
+  $('#acctLogout').addEventListener('click', () => logout());
+  auth.onChange(render);
+  ready.then(() => render(auth.user));
 }
 
 // ── Reveal on scroll ────────────────────────────────────────

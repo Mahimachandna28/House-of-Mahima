@@ -4,6 +4,7 @@
  */
 import { RoomView } from './roomview.js';
 import { shortlist, syncHeart } from './shortlist.js';
+import { requireLogin } from './auth.js';
 
 export class Viewer {
   constructor(root, artist, { onClose, onStep, onEnquire }) {
@@ -29,8 +30,10 @@ export class Viewer {
     });
     // ♡ save this painting to the visitor's shortlist
     const save = root.querySelector('.v-save');
-    save.addEventListener('click', () => {
-      shortlist.toggle(this.current.id);
+    save.addEventListener('click', async () => {
+      const art = this.current;
+      if (!shortlist.has(art.id) && !(await requireLogin('save'))) return;
+      shortlist.toggle(art.id);
       save.classList.add('pop');
       setTimeout(() => save.classList.remove('pop'), 400);
     });

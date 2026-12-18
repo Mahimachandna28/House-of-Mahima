@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your account · House of Mahima</title>
+    <meta name="description" content="Sign up or log in to save paintings by Mahima Chandna and keep track of your enquiries." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f2eee5" />
+    <link rel="canonical" href="https://house-of-mahima.vercel.app/account" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="House of Mahima" />
+    <meta property="og:url" content="https://house-of-mahima.vercel.app/account" />
+    <meta property="og:title" content="Your account · House of Mahima" />
+    <meta property="og:description" content="Save paintings you love and keep track of your enquiries." />
+    <meta property="og:image" content="https://house-of-mahima.vercel.app/og/home.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mahima Chandna painting Shiva and Parvati in her studio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  </head>
+  <body data-page="account">
+    <!-- partial:header -->
+
+    <main id="main">
+      <section class="page-hero account-page">
+        <div class="wrap">
+          <!-- signed out -->
+          <div class="acct-signin" id="acctSignedOut" hidden>
+            <div>
+              <p class="eyebrow">Your account</p>
+              <h1>Welcome to the <em>house</em></h1>
+              <p class="lede">Save the paintings you love, keep track of your enquiries and commissions, and send your shortlist to Mahima whenever you’re ready.</p>
+            </div>
+            <div class="acct-card" id="acctForm"></div>
+          </div>
+
+          <!-- signed in -->
+          <div id="acctSignedIn" hidden>
+            <p class="eyebrow">Your account</p>
+            <h1>Hello, <em id="acctName"></em></h1>
+            <div class="acct-grid">
+              <div class="acct-card">
+                <h2>Your details</h2>
+                <dl class="acct-details">
+                  <div><dt>Email</dt><dd id="acctEmail"></dd></div>
+                  <div><dt>Phone</dt><dd id="acctPhone"></dd></div>
+                  <div><dt>Member since</dt><dd id="acctSince"></dd></div>
+                </dl>
+                <button class="btn btn-ghost" id="acctLogout" type="button">Log out</button>
+              </div>
+              <div class="acct-card">
+                <h2>Your enquiries</h2>
+                <ul class="acct-enquiries" id="acctEnquiries"></ul>
+              </div>
+            </div>
+            <div class="section-head acct-saved-head">
+              <h2>Saved <em>paintings</em></h2>
+              <a class="text-link" href="shop.html">Browse the collection →</a>
+            </div>
+            <div class="shop-grid" id="acctSaved"></div>
+          </div>
+
+          <!-- accounts not switched on yet -->
+          <div id="acctOff" hidden>
+            <p class="eyebrow">Your account</p>
+            <h1>Accounts are <em>coming soon</em></h1>
+            <p class="lede">For now, save paintings with the ♡ and send your shortlist to Mahima on WhatsApp.</p>
+            <div class="actions"><a class="btn btn-solid" href="shop.html">Browse the collection</a></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- partial:footer -->
+    <!-- partial:viewer -->
+    <!-- partial:shortlist -->
+    <script type="module" src="/src/site.js"></script>
+  </body>
+</html>

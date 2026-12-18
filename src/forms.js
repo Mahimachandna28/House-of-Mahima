@@ -27,7 +27,7 @@ const INTEREST = {
 };
 const touch = matchMedia('(pointer: coarse)').matches;
 
-export function setupForm(form, artist) {
+export function setupForm(form, artist, { before, after } = {}) {
   const status = form.querySelector('.form-status');
 
   form.addEventListener('submit', (e) => {
@@ -43,8 +43,11 @@ export function setupForm(form, artist) {
       data[el.name] = el.value.trim();
     }
 
-    const url = openWhatsApp(artist, message(form.dataset.form, data));
+    if (before && !before(data)) return; // e.g. the visitor has to sign in first
+    const text = message(form.dataset.form, data);
+    const url = openWhatsApp(artist, text);
     sentNote(status, url, artist);
+    after?.(data, text);
   });
 }
 

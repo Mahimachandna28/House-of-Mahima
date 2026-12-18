@@ -13,7 +13,7 @@ Vercel deploys automatically on every push to `main`.
 ## How the site is built
 
 - Vite, plain JavaScript, no framework. Pages: `index.html` (home), `gallery.html` (3D walk-through),
-  `about.html`, `shop.html` (originals and commissions), `contact.html`.
+  `about.html`, `shop.html` (originals and commissions), `contact.html`, `account.html`.
 - Shared header/footer are partials in `src/partials/`, injected by a small plugin in `vite.config.js`
   (`<!-- partial:name -->`).
 - `npm run dev` for a local preview, `npm run build` to check the build.
@@ -36,6 +36,13 @@ Vercel deploys automatically on every push to `main`.
 - `events` in `src/artworks.js` and `src/events.js`: the home page "Workshops & events" section (photos and videos in `public/events/`,
   full-screen view). Hidden until an event is listed. Mahima removed the Instagram strip that used to be there.
 - Shop: every painting is in one grid; sold ones say "Sold" with "Ask about prints" (Mahima didn't want a separate sold section).
+- Accounts: `src/auth.js` (popup, `requireLogin(reason)`, sign-up/log-in form) and `src/styles/auth.css`; `account.html` is the account page.
+  The ♡ save, "Enquire to buy", commission buttons and the enquiry form ask visitors to sign up or log in first.
+  Server side is Vercel functions in `api/` (`api/_lib/core.js` shared; each file does `export default methods({ POST })`):
+  `auth/signup`, `auth/login`, `auth/logout`, `auth/me`, `shortlist`, `enquiries`. MongoDB database `house-of-mahima`
+  (collections `users`, `enquiries`), passwords hashed with scrypt, signed HttpOnly session cookie.
+  Needs `MONGODB_URI` in Vercel (optional `SESSION_SECRET`). Without it the API answers 503 and the site skips all login prompts.
+  `npm run dev` also serves `api/` (plugin in `vite.config.js`); run it with `MONGODB_URI=mongodb://localhost:27017`.
 - `public/og/`: link-preview images (1200×630) for WhatsApp, Instagram and others; every page has Open Graph tags pointing at them.
 - `src/styles/site.css` and `src/styles/gallery.css`: styles.
 - `public/images/`: photos of the paintings, with `hero-studio-crop.jpg` as the home page photo (the roof is cropped off).

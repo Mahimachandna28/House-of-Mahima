@@ -1,0 +1,31 @@
+/* Sign up / log in: the popup and the account page form. Self-contained, so it
+   also works on the 3D gallery page (which doesn't load site.css). */
+.au-dialog { width: min(440px, calc(100% - 28px)); max-height: calc(100dvh - 28px); margin: auto; padding: 34px clamp(22px, 5vw, 36px) 26px; border: 0; border-radius: 14px; background: var(--paper-2, #fbf9f4); color: var(--ink, #1f1b17); font-family: var(--sans, 'Inter', system-ui, sans-serif); box-shadow: 0 30px 80px rgba(20, 17, 14, 0.35); overflow-y: auto; }
+.au-dialog[open] { animation: au-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.au-dialog::backdrop { background: rgba(20, 17, 14, 0.5); backdrop-filter: blur(3px); }
+@keyframes au-in { from { opacity: 0; translate: 0 14px; } }
+.au-close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; font-size: 15px; }
+.au-close:hover { background: var(--ink, #1f1b17); color: var(--paper, #f2eee5); }
+.au-eyebrow { font-size: 12.5px; color: var(--accent, #b5523b); margin-bottom: 8px; }
+.au-dialog h2 { font-family: var(--serif, 'Cormorant Garamond', Georgia, serif); font-weight: 500; font-size: clamp(30px, 6vw, 38px); line-height: 1.05; margin-bottom: 10px; padding-right: 30px; }
+.au-lede { font-size: 14.5px; line-height: 1.55; color: var(--ink-soft, #5c5349); margin-bottom: 22px; }
+
+.au-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: #ece5d8; margin-bottom: 20px; }
+.au-tabs button { min-height: 40px; border-radius: 999px; font-size: 14px; color: var(--ink-soft, #5c5349); transition: background 0.2s, color 0.2s; }
+.au-tabs button[aria-selected='true'] { background: #fff; color: var(--ink, #1f1b17); font-weight: 500; box-shadow: 0 2px 8px rgba(20, 17, 14, 0.08); }
+.au-form { display: grid; gap: 14px; }
+.au-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.au-form label[hidden], .au-form [data-for][hidden] { display: none; }
+.au-form .au-lab span { font-weight: 400; color: var(--ink-soft, #5c5349); }
+.au-form input { font: inherit; font-size: 16px; font-weight: 400; color: var(--ink, #1f1b17); width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #cfc5b4; border-radius: 10px; background: #fff; }
+.au-form input:focus { outline: none; border-color: var(--ink, #1f1b17); box-shadow: 0 0 0 3px rgba(181, 82, 59, 0.15); }
+.au-pw { position: relative; display: block; }
+.au-pw input { padding-right: 68px; }
+.au-show { position: absolute; right: 6px; top: 50%; translate: 0 -50%; padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--ink-soft, #5c5349); }
+.au-show:hover { color: var(--ink, #1f1b17); }
+.au-error { min-height: 0; font-size: 14px; color: var(--accent, #b5523b); }
+.au-error:empty { display: none; }
+.au-submit { min-height: 50px; border-radius: 999px; background: var(--ink, #1f1b17); color: var(--paper, #f2eee5); font-size: 15px; font-weight: 500; transition: background 0.25s; }
+.au-submit:hover { background: var(--accent, #b5523b); }
+.au-submit:disabled { opacity: 0.7; cursor: wait; }
+.au-note { font-size: 12.5px; color: var(--ink-soft, #5c5349); text-align: center; }

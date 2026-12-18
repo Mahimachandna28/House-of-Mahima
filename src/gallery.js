@@ -9,6 +9,7 @@ import { artworks, artist } from './artworks.js';
 import { buildGallery, HALL } from './scene.js';
 import { Walker } from './walker.js';
 import { Viewer } from './viewer.js';
+import { requireLogin } from './auth.js';
 import { crestSVG } from './crest.js';
 import { Lighting } from './lighting.js';
 
@@ -169,7 +170,8 @@ const viewer = new Viewer($('#viewer'), artist, {
     goTo(current + dir, { open: true });
   },
   // send enquiries to the shop's enquiry form, with this work preselected
-  onEnquire: (art) => {
+  onEnquire: async (art) => {
+    if (!(await requireLogin('book'))) return;
     try {
       sessionStorage.setItem('enquire', JSON.stringify({ interest: art.available ? 'original' : 'print', title: art.title }));
     } catch {}

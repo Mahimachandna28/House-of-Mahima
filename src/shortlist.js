@@ -36,6 +36,11 @@ export const shortlist = {
     ids = ids.filter((x) => x !== id);
     save();
   },
+  /** the list from the visitor's account (after logging in) */
+  replace(list) {
+    ids = [...new Set(list.filter((x) => typeof x === 'string'))];
+    save();
+  },
   clear() {
     ids = [];
     save();
