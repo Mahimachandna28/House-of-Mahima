@@ -8,6 +8,7 @@ import './styles/splash.css';
  *     colour, uncovering the page like a curtain
  *  3. the hero heading's letters fade in one by one, then the text and buttons
  * Click, tap or any key skips it. Visitors who prefer reduced motion don't see it.
+ * It plays once per visit (sessionStorage), and never when coming from another page of the site.
  */
 const HOLD = 1300; // ms the name stays on screen before the sweep
 const SWEEP = 1050; // ms for the curtain to pass
@@ -15,7 +16,18 @@ const BANDS = ['#b5523b', '#e8c3a5', '#2a1d15', '#8a5a36', '#d6b892', '#c4a26b',
 
 export function playSplash() {
   const hero = document.querySelector('.hero');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let seen = false;
+  try {
+    seen = !!sessionStorage.getItem('hom-splash-seen');
+    sessionStorage.setItem('hom-splash-seen', '1');
+  } catch {}
+  // only for visitors arriving from outside: coming from another page of the site
+  // (Home, the logo, "Back to the website" in the gallery) goes straight to the home page
+  let fromSite = false;
+  try {
+    fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin;
+  } catch {}
+  if (seen || fromSite || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.remove('splash-pending');
     return;
   }

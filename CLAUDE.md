@@ -27,7 +27,8 @@ Vercel deploys automatically on every push to `main`.
 - `src/site.js`: page logic for the non-gallery pages.
 - `src/deck.js`: the home page "From the collection" carousel. It moves continuously along a wide curve on laptops. Visitors can swipe it with the mouse, trackpad or touch, and it stops while the cursor rests on a painting. On phones, each painting rests still for 2 seconds.
 - `src/splash.js` and `src/styles/splash.css`: the opening animation (name, curtain, then the hero
-  letters fade in).
+  letters fade in). It plays only when a visitor arrives from outside the site, once per visit; Home, the logo and
+  the gallery's "Back to the website" go straight to the home page.
 - `src/gallery.js`, `lighting.js`, `entrance.js`, `crest.js`: the Three.js gallery. It is a curved hall,
   lit for night only, with a "Back to the home page" sign at the top left.
 - `src/shortlist.js` and `src/partials/shortlist.html`: the ♡ shortlist. Visitors save paintings (shop cards, home grid, detail view, 3D gallery),

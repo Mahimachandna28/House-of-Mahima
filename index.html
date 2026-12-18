@@ -19,9 +19,11 @@
     <meta property="og:image:alt" content="Mahima Chandna painting Shiva and Parvati in her studio" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <!-- cover the page in cream until the opening animation takes over (no flash of the page first) -->
+    <!-- cover the page in cream until the opening animation takes over (no flash of the page first).
+         The animation plays once per visit: coming back via Home goes straight to the page. -->
     <script>
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('splash-pending');
+      var seen; try { seen = sessionStorage.getItem('hom-splash-seen'); } catch (e) {}
+      if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('splash-pending');
     </script>
     <style>
       .splash-pending body::before { content: ''; position: fixed; inset: 0; z-index: 199; background: #f7f1e8; }
