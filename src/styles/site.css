@@ -516,5 +516,5 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   background: linear-gradient(160deg, #3a2c21, #241a13); box-shadow: inset 0 0 0 1px rgba(232, 195, 165, 0.14), inset 0 0 0 7px #2a1d15, inset 0 0 0 8px rgba(232, 195, 165, 0.1); }
 .frame.round .frame-back { border-radius: 50%; }
 .unfolding .shop-card.unfold-in > :not(.open) { opacity: 1; transition: opacity 0.8s var(--ease); }
-/* arriving from "See what's available": land on the heading, leaving room on screen for the paintings */
-#originals { scroll-margin-top: calc(96px - clamp(64px, 9vw, 128px)); }
+/* the shop opens on the paintings: room for the fixed header above the heading */
+.shop-top { padding-top: clamp(112px, 11vw, 150px); }
