@@ -455,13 +455,13 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   .ev-prev, .ev-next { top: auto; bottom: 8px; translate: none; }
 }
 
-/* ── The artist's statement: a slow fade, word by word ── */
+/* ── The artist's statement: a quick fade, word by word (about 1 second in all) ── */
 .statement.reveal { transform: none; opacity: 1; }
-.statement .eyebrow, .statement .quote + p { opacity: 0; transition: opacity 1.2s var(--ease); }
-.statement .quote .w { display: inline-block; opacity: 0; filter: blur(6px); translate: 0 0.15em; transition: opacity 1s ease, filter 1s ease, translate 1s var(--ease); transition-delay: calc(0.35s + var(--i) * 60ms); }
+.statement .eyebrow, .statement .quote + p { opacity: 0; transition: opacity 0.5s var(--ease); }
+.statement .quote .w { display: inline-block; opacity: 0; filter: blur(6px); translate: 0 0.15em; transition: opacity 0.45s ease, filter 0.45s ease, translate 0.45s var(--ease); transition-delay: calc(var(--i) * 18ms); }
 .statement.in .eyebrow { opacity: 1; }
 .statement.in .quote .w { opacity: 1; filter: none; translate: none; }
-.statement.in .quote + p { opacity: 1; transition-delay: calc(0.6s + var(--n, 30) * 60ms); }
+.statement.in .quote + p { opacity: 1; transition-delay: calc(0.2s + var(--n, 30) * 18ms); }
 @media (prefers-reduced-motion: reduce) {
   .statement .eyebrow, .statement .quote + p, .statement .quote .w { opacity: 1; filter: none; translate: none; }
 }
