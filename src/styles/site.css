@@ -524,3 +524,9 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 @keyframes hint-bob { 50% { transform: translateY(4px); } }
 /* the shop opens on the paintings: room for the fixed header above the heading */
 .shop-top { padding-top: clamp(112px, 11vw, 150px); }
+
+/* ── Shop: commissions header, with the button beside the intro ── */
+.commission-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px clamp(32px, 6vw, 96px); flex-wrap: wrap; margin-bottom: clamp(44px, 5vw, 72px); }
+.commission-head > div { flex: 1 1 520px; max-width: 640px; }
+.commission-head > div .muted { margin-bottom: 0; }
+.commission-head .btn { flex: none; }
