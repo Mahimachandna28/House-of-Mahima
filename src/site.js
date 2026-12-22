@@ -194,8 +194,6 @@ if (page === 'shop') {
       </article>`
     )
     .join('');
-  const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
-  $('#originalsCount').textContent = `${words[artworks.length] || artworks.length} paintings, each`;
   unfold($('#originalsGrid'));
   $('#originalsGrid').addEventListener('click', (e) => {
     const o = e.target.closest('[data-i]');
