@@ -37,6 +37,11 @@ Vercel deploys automatically on every push to `main`.
 - `events` in `src/artworks.js` and `src/events.js`: the home page "Workshops & events" section (photos and videos in `public/events/`,
   full-screen view). Hidden until an event is listed. Mahima removed the Instagram strip that used to be there.
 - Shop: every painting is in one grid; sold ones say "Sold" with "Ask about prints" (Mahima didn't want a separate sold section).
+- Shop "Original paintings": centred editorial heading (`.collection-head`). `src/unfold.js` makes the grid unfold: the real
+  painting cards stand in a slow 3D ring, then glide into their places and the titles fade in. Once per visit, when the visitor
+  stops scrolling with the grid on screen; skipped for reduced motion, `?work=` links and other `#` targets. The home page's
+  "See what's available →" links to `shop.html#originals`. Mahima's reference was a ring-to-spread card animation, asked to be
+  calmer: keep it slow, all paintings facing the visitor, no fast spinning.
 - Accounts: `src/auth.js` (popup, `requireLogin(reason)`, sign-up/log-in form) and `src/styles/auth.css`; `account.html` is the account page.
   The ♡ save, "Enquire to buy", commission buttons and the enquiry form ask visitors to sign up or log in first.
   Server side is Vercel functions in `api/` (`api/_lib/core.js` shared; each file does `export default methods({ POST })`):

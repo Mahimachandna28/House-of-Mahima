@@ -492,3 +492,30 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .acct-enquiries span { font-size: 13px; color: var(--ink-soft); }
 .acct-saved-head { margin-top: clamp(48px, 6vw, 80px); }
 @media (max-width: 800px) { .acct-signin, .acct-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Shop: "Original paintings" heading ───────────────────── */
+.collection-head { display: grid; justify-items: center; text-align: center; margin: 0 auto clamp(48px, 6vw, 88px); max-width: 760px; }
+.ch-eyebrow { display: flex; align-items: center; gap: 16px; margin: 0 0 clamp(14px, 1.6vw, 22px); font-size: 12px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.ch-eyebrow::before, .ch-eyebrow::after { content: ''; width: clamp(28px, 5vw, 56px); height: 1px; background: currentColor; opacity: 0.45; }
+.ch-title { margin: 0; font-size: clamp(50px, 7.6vw, 108px); font-weight: 400; line-height: 0.95; letter-spacing: -0.015em; }
+.ch-title em { font-weight: 400; color: #8a5a36; padding-right: 0.04em; }
+.ch-rule { display: flex; align-items: center; gap: 12px; margin: clamp(20px, 2.4vw, 30px) 0 clamp(16px, 2vw, 22px); color: var(--accent); }
+.ch-rule::before, .ch-rule::after { content: ''; width: 40px; height: 1px; background: currentColor; opacity: 0.45; }
+.ch-rule i { width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); opacity: 0.75; }
+.ch-note { margin: 0; max-width: 40ch; font-family: var(--serif); font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--ink-soft); text-wrap: balance; }
+
+/* ── Shop: the collection unfolds (src/unfold.js) ─────────── */
+/* nothing on the way down to the paintings may fade or clip, or the 3D ring would flatten */
+.unfold-wait .frame img { opacity: 0; }
+.unfold-wait .frame, .unfolding .frame { box-shadow: none; }
+.unfold-wait .shop-card > :not(.open), .unfolding .shop-card > :not(.open) { opacity: 0; }
+.unfolding { perspective: 1500px; transform-style: preserve-3d; pointer-events: none; }
+.unfolding .shop-card, .unfolding .open { transform-style: preserve-3d; }
+.unfolding .frame { position: relative; transform-style: preserve-3d; transition: none; will-change: transform; }
+.unfolding .frame img { backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 28px 50px -22px rgba(20, 17, 14, 0.55), 0 4px 10px -4px rgba(20, 17, 14, 0.25); }
+.frame-back { position: absolute; inset: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: linear-gradient(160deg, #3a2c21, #241a13); box-shadow: inset 0 0 0 1px rgba(232, 195, 165, 0.14), inset 0 0 0 7px #2a1d15, inset 0 0 0 8px rgba(232, 195, 165, 0.1); }
+.frame.round .frame-back { border-radius: 50%; }
+.unfolding .shop-card.unfold-in > :not(.open) { opacity: 1; transition: opacity 0.8s var(--ease); }
+/* arriving from "See what's available": land on the heading, leaving room on screen for the paintings */
+#originals { scroll-margin-top: calc(96px - clamp(64px, 9vw, 128px)); }

@@ -1,4 +1,5 @@
 // Shared script for the website pages (everything except the 3D gallery).
+import { unfold } from './unfold.js';
 import './fonts.js';
 import './styles/base.css';
 import './styles/viewer.css';
@@ -193,6 +194,9 @@ if (page === 'shop') {
       </article>`
     )
     .join('');
+  const words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  $('#originalsCount').textContent = `${words[artworks.length] || artworks.length} paintings, each`;
+  unfold($('#originalsGrid'));
   $('#originalsGrid').addEventListener('click', (e) => {
     const o = e.target.closest('[data-i]');
     const b = e.target.closest('[data-buy]');
