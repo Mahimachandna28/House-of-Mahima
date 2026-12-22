@@ -1,5 +1,6 @@
 // Shared script for the website pages (everything except the 3D gallery).
 import { unfold } from './unfold.js';
+import { gridImages } from './grid-images.js';
 import './fonts.js';
 import './styles/base.css';
 import './styles/viewer.css';
@@ -81,6 +82,13 @@ function view(art, set = artworks) {
 const altText = (a) => [a.title, a.year, a.medium].filter(Boolean).join(', ');
 const framed = (a, attrs = '') =>
   `<div class="frame${a.shape === 'round' ? ' round' : ''}"${attrs}><img src="${esc(a.image)}" alt="${esc(altText(a))}" loading="lazy" /></div>`;
+// the shop grid: the lighter copy where it's enough, the full image on sharper screens
+const gridImg = (a) => {
+  const name = a.image.replace(/^.*\//, '').replace(/\.\w+$/, '');
+  const w = gridImages[name];
+  const set = w ? ` srcset="artworks/grid/${esc(name)}.webp ${w[0]}w, ${esc(a.image)} ${w[1]}w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 45vw, 380px"` : '';
+  return `<div class="frame${a.shape === 'round' ? ' round' : ''}"><img src="${esc(a.image)}"${set} alt="${esc(altText(a))}" decoding="async" /></div>`;
+};
 // "2025 · Acrylic on canvas · 60 × 75 cm", leaving out anything not filled in
 const details = (a, ...keys) => keys.map((k) => String(a[k] ?? '').trim()).filter(Boolean).map(esc).join(' · ');
 // ♡ button for a painting; every one on the page stays in step with the shortlist
@@ -187,7 +195,7 @@ if (page === 'shop') {
   $('#originalsGrid').innerHTML = artworks
     .map(
       (a, i) => `<article class="shop-card reveal${a.available ? '' : ' is-sold'}">
-        <button class="open" data-i="${i}" aria-label="View ${esc(a.title)} up close">${framed(a)}</button>
+        <button class="open" data-i="${i}" aria-label="View ${esc(a.title)} up close">${gridImg(a)}</button>
         <div class="label-row"><div class="label"><strong>${esc(a.title)}</strong><span>${details(a, 'year', 'medium', 'size')}</span></div>${heartBtn(a)}</div>
         <div class="card-row"><span class="label"><span class="price">${a.available ? esc(a.price || 'Price on request') : 'Sold'}</span></span>
           <button class="btn btn-ghost" data-buy="${i}">${a.available ? 'Enquire to buy' : 'Ask about prints'}</button></div>

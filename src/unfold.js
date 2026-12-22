@@ -4,12 +4,13 @@
  * their dark backs), then each one glides out, turns to face the visitor and settles into its place
  * in the grid; the titles, details and hearts fade in after.
  *
- * It plays once per visit (sessionStorage), the first time the section stays in view.
+ * It plays each time the shop page is opened (once per page view, never again on scrolling), as soon as
+ * the paintings have loaded and the grid is on screen with the page at rest. If the paintings are slow to load,
+ * the grid simply appears without the animation rather than animating empty cards.
  * It is skipped for reduced motion, when the page opens on a painting (?work=) or on another part of
  * the page (#commissions, #enquire…), and when the browser can't animate in 3D.
  * Nothing about the cards changes: the same elements animate from the ring into their own place.
  */
-const KEY = 'hom-unfold-seen';
 const RING = 1900; // ms the ring turns
 const SPREAD = 1500; // ms for a card to travel from the ring to its place
 const STAGGER = 70; // ms between cards leaving the ring
@@ -17,6 +18,7 @@ const TILT = -19; // deg: the ring is seen from slightly above
 const FAN = -14; // deg: each card turned a little, so the ring looks layered
 const FACE = 0.78; // how much each card turns back toward the visitor, so the paintings (not their backs) are seen
 const SPIN = 70; // deg the ring turns before it opens
+const WAIT = 5000; // ms to wait for the paintings to load before giving up on the animation
 
 const ease = { ring: 'cubic-bezier(.3,.05,.55,1)', spread: 'cubic-bezier(.2,.75,.25,1)' };
 
@@ -27,16 +29,28 @@ export function unfold(grid) {
     !('animate' in Element.prototype) ||
     !CSS.supports('transform-style', 'preserve-3d') ||
     new URLSearchParams(location.search).has('work') ||
-    (location.hash && location.hash !== '#originals') ||
-    seen();
+    (location.hash && location.hash !== '#originals');
   if (skip) return;
 
   const cards = [...grid.children];
   grid.classList.add('unfold-wait');
-  cards.forEach((c) => {
-    c.classList.remove('reveal'); // the unfolding replaces the usual fade-up
-    c.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
-  });
+  cards.forEach((c) => c.classList.remove('reveal')); // the unfolding replaces the usual fade-up
+  // start loading every painting now; the ring needs them all
+  const imgs = cards.flatMap((c) => [...c.querySelectorAll('img')]);
+  imgs.forEach((img) => (img.loading = 'eager'));
+  const loaded = Promise.race([
+    Promise.all(
+      imgs.map((img) =>
+        img.complete && img.naturalWidth
+          ? true
+          : new Promise((r) => {
+              img.addEventListener('load', () => r(true), { once: true });
+              img.addEventListener('error', () => r(false), { once: true });
+            })
+      )
+    ).then((all) => all.every(Boolean)),
+    new Promise((r) => setTimeout(() => r(false), WAIT)),
+  ]);
 
   // start once the visitor has stopped scrolling with the grid on screen
   // (not while a jump link carries the page past it)
@@ -59,23 +73,10 @@ export function unfold(grid) {
   async function go() {
     io.disconnect();
     removeEventListener('scroll', arm);
-    try {
-      sessionStorage.setItem(KEY, '1');
-    } catch {}
-    // every painting needs its real size before anything is measured
-    await Promise.race([
-      Promise.all(cards.flatMap((c) => [...c.querySelectorAll('img')].map((i) => (i.complete ? 0 : i.decode().catch(() => 0))))),
-      new Promise((r) => setTimeout(r, 2500)),
-    ]);
+    // every painting needs to be there (and its real size known) before the ring forms
+    if (!(await loaded)) return done(grid, cards);
+    await Promise.all(imgs.map((i) => i.decode().catch(() => 0)));
     play(grid, cards);
-  }
-}
-
-function seen() {
-  try {
-    return !!sessionStorage.getItem(KEY);
-  } catch {
-    return false;
   }
 }
 
@@ -85,7 +86,7 @@ function play(grid, cards) {
   const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
   const top = Math.max(gr.top, header + 8);
   const bottom = Math.min(gr.bottom, innerHeight);
-  // if the grid has already scrolled out of view, just show it
+  // if the grid has already scrolled out of view, or a painting has no size, just show it
   if (bottom - top < 120) return done(grid, cards);
 
   // the ring sits in the middle of the part of the grid that's on screen
@@ -93,6 +94,7 @@ function play(grid, cards) {
   const cx = gr.left + gr.width / 2;
   const ringH = Math.max(84, Math.min(avail * 0.4, gr.width * 0.3, 220));
   const boxes = frames.map((f) => f.getBoundingClientRect());
+  if (boxes.some((b) => b.width < 8 || b.height < 8)) return done(grid, cards);
   const scales = boxes.map((b) => Math.min(ringH / b.height, (ringH * 1.15) / b.width));
   const widths = boxes.map((b, i) => b.width * scales[i]);
   const n = frames.length;

@@ -38,8 +38,11 @@ Vercel deploys automatically on every push to `main`.
   full-screen view). Hidden until an event is listed. Mahima removed the Instagram strip that used to be there.
 - Shop: every painting is in one grid; sold ones say "Sold" with "Ask about prints" (Mahima didn't want a separate sold section).
 - Shop "Original paintings": the shop page opens on it (Mahima removed the "Bring a painting home" intro and the line under the heading); centred editorial heading (`.collection-head`, the page's h1). `src/unfold.js` makes the grid unfold: the real
-  painting cards stand in a slow 3D ring, then glide into their places and the titles fade in. Once per visit, when the visitor
-  stops scrolling with the grid on screen; skipped for reduced motion, `?work=` links and other `#` targets. The home page's
+  painting cards stand in a slow 3D ring, then glide into their places and the titles fade in. Every time the shop page is
+  opened (never again while scrolling), once all ten paintings have loaded and the page is at rest with the grid on screen; if they
+  take over 5 s the grid just appears. Skipped for reduced motion, `?work=` links and other `#` targets.
+  The grid uses lighter copies of the paintings (`public/artworks/grid/*.webp`, 800px, widths in `src/grid-images.js`;
+  regenerate both when a painting is added or replaced); the detail view keeps the full images. The home page's
   "See what's available →" links to `shop.html#originals`. Mahima's reference was a ring-to-spread card animation, asked to be
   calmer: keep it slow, all paintings facing the visitor, no fast spinning.
 - Accounts: `src/auth.js` (popup, `requireLogin(reason)`, sign-up/log-in form) and `src/styles/auth.css`; `account.html` is the account page.
