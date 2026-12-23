@@ -118,7 +118,7 @@ export const artworks = [
       'A butterfly begins as something small and quiet, and one day discovers it has wings. Blooming Wings places that moment beside a spray of white blossoms: the deep blue wing on one side, the flowers on the other, with a body of gold between them.',
       'The petals and wings are built up in texture, so they lift from the canvas like the real thing. Painted as a commission, it is about growth, new beginnings and the courage to open your wings.',
     ],
-    available: false,
+    available: true,
   },
   {
     id: 'khatu-shyam',
@@ -134,7 +134,7 @@ export const artworks = [
       'Khatu Shyam Ji is Barbarika, grandson of Bhima, who offered his own head to Shri Krishna before the battle of Kurukshetra. Moved by the sacrifice, Krishna blessed him to be worshipped by his own name, Shyam, in the age to come. Today he is called Haare ka Sahara: the support of those who have lost hope.',
       'Here the Divine King is adorned as he is at Khatu in Rajasthan, with a jewelled turban and peacock feather, and garlands of marigold and rose all around him, set with stones that sparkle as the light moves.',
     ],
-    available: false,
+    available: true,
     featured: true,
   },
   {
