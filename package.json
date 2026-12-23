@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/Mahimachandna28/House-of-Mahima#readme",
   "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/manrope": "^5.3.2",
     "@fontsource/pinyon-script": "^5.3.0",

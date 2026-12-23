@@ -614,3 +614,12 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
   .scroll-cue i::after { animation: none; }
   .reveal { transform: none; transition: opacity 0.6s ease; }
 }
+
+/* ── Wordmark: Cinzel capitals with a script "of" ── */
+.logo { font-family: 'Cinzel', var(--serif); font-weight: 400; font-size: 19px; letter-spacing: 0.2em; text-transform: uppercase; line-height: 1; transition: color 0.35s var(--ease); }
+.logo em { font-family: 'Pinyon Script', var(--serif); font-style: normal; text-transform: none; letter-spacing: 0; font-size: 1.42em; opacity: 1; color: #8a5a36; margin: 0 0.06em 0 -0.08em; position: relative; top: 0.1em; display: inline-block; transition: transform 0.5s var(--ease); }
+.logo:hover em { transform: rotate(-6deg) translateY(-1px); }
+.on-dark .site-header:not(.solid) .logo em, .site-footer .logo em { color: #d6a57c; }
+.logo-lg { font-size: 26px; }
+@media (max-width: 899px) { .logo { font-size: 15.5px; letter-spacing: 0.17em; } }
+@media (max-width: 360px) { .logo { font-size: 14px; letter-spacing: 0.13em; } }

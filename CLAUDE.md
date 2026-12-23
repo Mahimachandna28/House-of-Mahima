@@ -73,3 +73,5 @@ Vercel deploys automatically on every push to `main`.
   editorial art-gallery look for the home hero (done): keep effects refined and subtle, never busy.
 - Keep the beige and espresso palette, serif titles, and the light-brown and dark-brown alternating sections.
 - Respect `prefers-reduced-motion`. Test on a laptop and a phone before pushing.
+
+- Wordmark ("House of Mahima" in header/footer, `.logo`): Cinzel capitals, letter-spaced, with the "of" in Pinyon Script (the splash's script) in #8a5a36 (#d6a57c on dark). Fonts load in `src/fonts.js`.
