@@ -530,3 +530,7 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .commission-head > div { flex: 1 1 520px; max-width: 640px; }
 .commission-head > div .muted { margin-bottom: 0; }
 .commission-head .btn { flex: none; }
+
+/* ── Shop: a warmer background behind the paintings ── */
+.shop-top { background: radial-gradient(ellipse 75% 520px at 50% 160px, #f8eedf 0%, rgba(248, 238, 223, 0) 100%), #efe3d1; }
+[data-page='shop'] .site-header.solid { background: rgba(240, 229, 212, 0.92); box-shadow: 0 1px 0 #e2d4bf; }
