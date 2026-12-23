@@ -1,3 +1,4 @@
+import { revealHero } from './hero.js';
 import '@fontsource/pinyon-script/400.css';
 import './styles/splash.css';
 
@@ -6,7 +7,7 @@ import './styles/splash.css';
  *  1. "House of Mahima" in script on a cream screen
  *  2. the cream screen sweeps up, carrying the name, trailed by curved bands of
  *     colour, uncovering the page like a curtain
- *  3. the hero heading's letters fade in one by one, then the text and buttons
+ *  3. the hero's lines rise into place and the studio photo unveils (src/hero.js)
  * Click, tap or any key skips it. Visitors who prefer reduced motion don't see it.
  * It plays once per visit (sessionStorage), and never when coming from another page of the site.
  */
@@ -15,7 +16,6 @@ const SWEEP = 1050; // ms for the curtain to pass
 const BANDS = ['#b5523b', '#e8c3a5', '#2a1d15', '#8a5a36', '#d6b892', '#c4a26b', '#4a3426'];
 
 export function playSplash() {
-  const hero = document.querySelector('.hero');
   let seen = false;
   try {
     seen = !!sessionStorage.getItem('hom-splash-seen');
@@ -29,6 +29,7 @@ export function playSplash() {
   } catch {}
   if (seen || fromSite || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.remove('splash-pending');
+    revealHero();
     return;
   }
 
@@ -57,41 +58,10 @@ export function playSplash() {
   document.documentElement.classList.add('splash-on');
   document.documentElement.classList.remove('splash-pending');
 
-  // split the hero heading into letters for the fade-in
-  const h1 = hero?.querySelector('h1');
-  if (h1) {
-    let n = 0;
-    const split = (node) => {
-      for (const child of [...node.childNodes]) {
-        if (child.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          child.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) return frag.append(' ');
-            const word = document.createElement('span');
-            word.className = 'word';
-            for (const ch of part) {
-              const s = document.createElement('span');
-              s.className = 'ch';
-              s.style.setProperty('--d', `${n++ * 45}ms`);
-              s.textContent = ch;
-              word.append(s);
-            }
-            frag.append(word);
-          });
-          child.replaceWith(frag);
-        } else split(child);
-      }
-    };
-    h1.setAttribute('aria-label', h1.textContent);
-    split(h1);
-    hero.style.setProperty('--after-title', `${n * 45 + 250}ms`);
-  }
-  hero?.classList.add('hero-intro');
 
   let done = false;
   const sheet = el.querySelector('.splash-sheet');
-  const reveal = () => hero?.classList.add('hero-in');
+  const reveal = () => revealHero();
   const finish = () => {
     if (done) return;
     done = true;

@@ -24,6 +24,11 @@
     <script>
       var seen; try { seen = sessionStorage.getItem('hom-splash-seen'); } catch (e) {}
       if (!seen && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('splash-pending');
+      // the hero's entrance (lines rise, the photo unveils); a safety net shows it if scripts fail
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('hero-intro');
+        setTimeout(function () { var h = document.querySelector('.hero'); if (h) h.classList.add('hero-in'); }, 4500);
+      }
     </script>
     <style>
       .splash-pending body::before { content: ''; position: fixed; inset: 0; z-index: 199; background: #f7f1e8; }
@@ -33,21 +38,31 @@
     <!-- partial:header -->
 
     <main id="main">
-      <!-- Hero: a spotlit wall with the featured works -->
+      <!-- Hero: an editorial opening, with Mahima at work in the studio -->
       <section class="hero">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <div class="hero-photo" role="img" aria-label="Mahima painting Shiva and Parvati"></div>
         <div class="wrap hero-grid">
-          <div>
-            <h1>House <em>of</em> Mahima</h1>
-            <p class="lede">Some feelings are too beautiful for words. I let the colours speak, capturing the emotions, memories, and little moments that stay with us forever.</p>
+          <div class="hero-copy">
+            <p class="hero-kicker"><span>Mahima Chandna</span><i aria-hidden="true"></i><span>Original paintings</span></p>
+            <h1 class="hero-title" aria-label="House of Mahima">
+              <span class="hl" aria-hidden="true"><span>House</span></span>
+              <span class="hl hl-of" aria-hidden="true"><span><em>of</em></span></span>
+              <span class="hl hl-name" aria-hidden="true"><span>Mahima</span></span>
+            </h1>
+            <p class="lede">Some feelings are too beautiful for words. I&nbsp;let the colours speak, capturing the emotions, memories, and little moments that stay with us forever.</p>
             <div class="actions">
-              <a class="btn btn-solid" href="gallery.html">Step into the gallery →</a>
-              <a class="btn btn-ghost" href="shop.html">Shop the collection</a>
+              <a class="btn btn-hero" href="gallery.html">Step into the gallery <span class="arr" aria-hidden="true">→</span></a>
+              <a class="btn btn-hero-ghost" href="shop.html">Shop the collection</a>
             </div>
           </div>
+          <figure class="hero-figure">
+            <div class="hero-plate" aria-hidden="true"></div>
+            <div class="hero-frame">
+              <img src="/images/hero-studio-crop.jpg" alt="Mahima painting Shiva and Parvati" width="960" height="840" fetchpriority="high" decoding="async" />
+            </div>
+            <figcaption><span>In the studio</span> Shiva &amp; Parvati, in progress</figcaption>
+          </figure>
         </div>
-        <a class="scroll-cue" href="#statement">Scroll ↓</a>
+        <a class="scroll-cue" href="#statement"><span>Scroll</span><i aria-hidden="true"></i></a>
       </section>
 
       <!-- Statement -->
