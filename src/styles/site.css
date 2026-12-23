@@ -534,3 +534,17 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 /* ── Shop: a warmer background behind the paintings ── */
 .shop-top { background: radial-gradient(ellipse 75% 520px at 50% 160px, #f8eedf 0%, rgba(248, 238, 223, 0) 100%), #efe3d1; }
 [data-page='shop'] .site-header.solid { background: rgba(240, 229, 212, 0.92); box-shadow: 0 1px 0 #e2d4bf; }
+
+/* ── Shop: back to the home page's "From the collection" ── */
+.shop-top .wrap { position: relative; }
+.back-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 28px; padding: 8px 0; font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; transition: color 0.2s; }
+.back-link span { transition: transform 0.3s var(--ease); }
+.back-link:hover { color: var(--accent); }
+.back-link:hover span { transform: translateX(-4px); }
+@media (min-width: 900px) {
+  .back-link { position: absolute; left: 0; top: -9px; margin: 0; z-index: 2; }
+}
+@media (max-width: 899px) {
+  .shop-top { padding-top: 92px; }
+  .back-link { margin-bottom: 16px; }
+}

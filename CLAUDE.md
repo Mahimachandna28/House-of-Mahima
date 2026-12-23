@@ -37,7 +37,7 @@ Vercel deploys automatically on every push to `main`.
 - `events` in `src/artworks.js` and `src/events.js`: the home page "Workshops & events" section (photos and videos in `public/events/`,
   full-screen view). Hidden until an event is listed. Mahima removed the Instagram strip that used to be there.
 - Shop: every painting is in one grid; sold ones say "Sold" with "Ask about prints" (Mahima didn't want a separate sold section).
-- Shop "Original paintings": the shop page opens on it (Mahima removed the "Bring a painting home" intro and the line under the heading); centred editorial heading (`.collection-head`, the page's h1). `src/unfold.js` makes the grid unfold: when the page opens the real
+- Shop "Original paintings": the shop page opens on it (Mahima removed the "Bring a painting home" intro and the line under the heading); centred editorial heading (`.collection-head`, the page's h1). A "← Back to the collection" link at its top left goes to the home page's "From the collection" (`index.html#works`). Warmer cream background on this section (`.shop-top`). `src/unfold.js` makes the grid unfold: when the page opens the real
   painting cards gather into a 3D ring that turns 3 full rounds (about 9 s), then drifts slowly with a "Scroll to open the collection"
   hint. It opens only when the visitor scrolls down (wheel, swipe, keys, scrollbar) or taps the ring: that first scroll is held while the
   cards glide into the grid, then the page scrolls normally. Mahima asked for the rounds and for opening on scroll, not on its own.
