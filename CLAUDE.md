@@ -26,13 +26,8 @@ Vercel deploys automatically on every push to `main`.
   and medium of Puffing Billy and the Mandala Plate. The Divine King is sold; Blooming Wings was a commission.
 - `src/site.js`: page logic for the non-gallery pages.
 - `src/deck.js`: the home page "From the collection" carousel. It moves continuously along a wide curve on laptops. Visitors can swipe it with the mouse, trackpad or touch, and it stops while the cursor rests on a painting. On phones, each painting rests still for 2 seconds.
-- Home hero (`index.html`, styles under "Home hero: an editorial opening" in `site.css`, motion in `src/hero.js`):
-  the name set in three lines (House / — *of* / *Mahima*) beside the real studio photo (`hero-studio-crop.jpg`) in a framed
-  panel with a plate behind it and a caption. Entrance: `html.hero-intro` (set in the head unless reduced motion) hides it,
-  `revealHero()` adds `.hero-in` once the photo is ready (the splash calls it when the curtain clears); the lines rise from
-  a mask, text and buttons follow, the photo unveils from the bottom. `heroMotion()` adds pointer and scroll depth.
-- Type: Cormorant Garamond (headings, 300–600) and Manrope (body, navigation) on every page (`src/fonts.js`).
-- `src/splash.js` and `src/styles/splash.css`: the opening animation (name, curtain, then the hero entrance). It plays only when a visitor arrives from outside the site, once per visit; Home, the logo and
+- `src/splash.js` and `src/styles/splash.css`: the opening animation (name, curtain, then the hero
+  letters fade in). It plays only when a visitor arrives from outside the site, once per visit; Home, the logo and
   the gallery's "Back to the website" go straight to the home page.
 - `src/gallery.js`, `lighting.js`, `entrance.js`, `crest.js`: the Three.js gallery. It is a curved hall,
   lit for night only, with a "Back to the home page" sign at the top left.
@@ -69,8 +64,7 @@ Vercel deploys automatically on every push to `main`.
 
 ## Preferences learned so far
 
-- Mahima's taste is calm and elegant. She turned down the brushstroke reveal, paint specks and gold thread on the home page. She later asked for a premium,
-  editorial art-gallery look for the home hero (done): keep effects refined and subtle, never busy.
+- Mahima's taste is calm and elegant. She turned down a heavier "luxury" redesign, and also the brushstroke reveal, paint specks and gold thread on the home page.
 - Keep the beige and espresso palette, serif titles, and the light-brown and dark-brown alternating sections.
 - Respect `prefers-reduced-motion`. Test on a laptop and a phone before pushing.
 
