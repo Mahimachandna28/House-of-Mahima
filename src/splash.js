@@ -29,6 +29,11 @@ export function playSplash() {
   } catch {}
   if (seen || fromSite || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.remove('splash-pending');
+    // no curtain: the heading still writes itself in as the page appears
+    if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      prepareHero(hero);
+      requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('hero-in')));
+    }
     return;
   }
 
@@ -57,37 +62,7 @@ export function playSplash() {
   document.documentElement.classList.add('splash-on');
   document.documentElement.classList.remove('splash-pending');
 
-  // split the hero heading into letters for the fade-in
-  const h1 = hero?.querySelector('h1');
-  if (h1) {
-    let n = 0;
-    const split = (node) => {
-      for (const child of [...node.childNodes]) {
-        if (child.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          child.textContent.split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) return frag.append(' ');
-            const word = document.createElement('span');
-            word.className = 'word';
-            for (const ch of part) {
-              const s = document.createElement('span');
-              s.className = 'ch';
-              s.style.setProperty('--d', `${n++ * 45}ms`);
-              s.textContent = ch;
-              word.append(s);
-            }
-            frag.append(word);
-          });
-          child.replaceWith(frag);
-        } else split(child);
-      }
-    };
-    h1.setAttribute('aria-label', h1.textContent);
-    split(h1);
-    hero.style.setProperty('--after-title', `${n * 45 + 250}ms`);
-  }
-  hero?.classList.add('hero-intro');
+  prepareHero(hero);
 
   let done = false;
   const sheet = el.querySelector('.splash-sheet');
@@ -113,4 +88,67 @@ export function playSplash() {
   };
   el.addEventListener('pointerdown', skip);
   addEventListener('keydown', skip, { once: true });
+}
+
+/* Splits the hero heading into letters and the line under it into words, so they
+   can fade in one after another; then a soft gold light passes over "Mahima". */
+function prepareHero(hero) {
+  const h1 = hero.querySelector('h1');
+  let after = 800;
+  if (h1) {
+    let n = 0;
+    const split = (node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) return frag.append(' ');
+            const word = document.createElement('span');
+            word.className = 'word';
+            for (const ch of part) {
+              const s = document.createElement('span');
+              s.className = 'ch';
+              s.style.setProperty('--d', `${180 + n++ * 45}ms`);
+              s.textContent = ch;
+              word.append(s);
+            }
+            frag.append(word);
+          });
+          child.replaceWith(frag);
+        } else split(child);
+      }
+    };
+    h1.setAttribute('aria-label', h1.textContent);
+    split(h1);
+    after = 180 + n * 45 + 150;
+    const last = [...h1.querySelectorAll('.word')].pop();
+    last?.classList.add('shine-word');
+    last?.querySelectorAll('.ch').forEach((c, i) => c.style.setProperty('--g', `${after + 1100 + i * 80}ms`));
+  }
+  const lede = hero.querySelector('.lede');
+  if (lede) {
+    let w = 0;
+    const words = (node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) return frag.append(part);
+            const s = document.createElement('span');
+            s.className = 'lw';
+            s.style.setProperty('--d', `${after + w++ * 28}ms`);
+            s.textContent = part;
+            frag.append(s);
+          });
+          child.replaceWith(frag);
+        } else words(child);
+      }
+    };
+    words(lede);
+    after += w * 28;
+  }
+  hero.style.setProperty('--after-title', `${after}ms`);
+  hero.classList.add('hero-intro');
 }

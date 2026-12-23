@@ -557,3 +557,35 @@ input:user-invalid, textarea:user-invalid { border-color: var(--accent); }
 .logo-lg { font-size: 26px; }
 @media (max-width: 899px) { .logo { font-size: 15.5px; letter-spacing: 0.17em; } }
 @media (max-width: 360px) { .logo { font-size: 14px; letter-spacing: 0.13em; } }
+
+/* ── Home hero: the details ── */
+.hero-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; max-width: none; font-size: 11.5px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; color: #d9b48f; }
+.hk-line { width: 44px; height: 1px; background: linear-gradient(90deg, transparent, #d9b48f); transform-origin: left; }
+.hk-dot { font-size: 7px; letter-spacing: 0; opacity: 0.8; }
+.hero h1 em { font-family: 'Pinyon Script', var(--serif); font-style: normal; font-size: 0.92em; color: #e3b58a; padding-right: 0.04em; }
+.hero .lede em { font-style: italic; color: #f0cfa8; }
+/* buttons: a light sweeps across, the arrow leans forward, the outline fills from the left */
+.hero .btn { position: relative; overflow: hidden; isolation: isolate; }
+.hero .btn-solid { box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6); transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s, transform 0.35s var(--ease); }
+.hero .btn-solid::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+.hero .btn-solid:hover::after { transform: translateX(120%); transition: transform 0.9s var(--ease); }
+.hero-in .btn-solid::after { animation: btn-sheen 1.3s var(--ease) calc(var(--after-title, 0.8s) + 1.6s) 1 both; }
+@keyframes btn-sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+.hero .btn-solid:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -12px rgba(181, 82, 59, 0.75); }
+.hero .btn .arr { display: inline-block; transition: transform 0.4s var(--ease); }
+.hero .btn:hover .arr { transform: translateX(5px); }
+.hero .btn-ghost { background: linear-gradient(var(--paper), var(--paper)) left / 0% 100% no-repeat; border-color: rgba(242, 238, 229, 0.55); transition: background-size 0.5s var(--ease), color 0.35s var(--ease), border-color 0.35s, transform 0.35s var(--ease); }
+.hero .btn-ghost:hover { background: linear-gradient(var(--paper), var(--paper)) left / 100% 100% no-repeat; color: var(--ink); border-color: var(--paper); transform: translateY(-2px); }
+/* a little depth: the words and the photo drift apart as the mouse moves */
+.hero-grid, .hero-photo { translate: var(--px, 0) var(--py, 0); }
+.hero-photo { --px: calc(var(--mx, 0) * 14px); --py: calc(var(--my, 0) * 10px); }
+.hero-grid { --px: calc(var(--mx, 0) * -8px); --py: calc(var(--my, 0) * -5px); }
+@media (prefers-reduced-motion: reduce) {
+  .hero .btn-solid::after, .hero-in .btn-solid::after { display: none; }
+  .hero h1 .shine-word .ch { animation: none; }
+}
+@media (max-width: 760px) {
+  .hero-kicker { white-space: nowrap; gap: 9px; font-size: 10px; letter-spacing: 0.22em; margin-bottom: 12px; color: #ecc9a2; text-shadow: 0 1px 10px rgba(20, 17, 14, 0.9); }
+  .hk-line { width: 26px; }
+  .hero h1, .hero .lede { text-shadow: 0 2px 18px rgba(20, 17, 14, 0.55); }
+}

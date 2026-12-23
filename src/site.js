@@ -15,6 +15,7 @@ import { auth, ready, requireLogin, saveEnquiry, authForm, logout, myEnquiries }
 import { crestSVG } from './crest.js';
 import { setupDeck } from './deck.js';
 import { playSplash } from './splash.js';
+import { heroDepth } from './hero-depth.js';
 
 document.documentElement.classList.remove('no-js');
 const $ = (s, el = document) => el.querySelector(s);
@@ -129,6 +130,7 @@ function goEnquire(interest, title) {
 // ── HOME ────────────────────────────────────────────────────
 if (page === 'home') {
   playSplash();
+  heroDepth();
   const featured = artworks.filter((a) => a.featured);
 
   // selected works
